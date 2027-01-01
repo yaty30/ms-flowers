@@ -1,0 +1,375 @@
+import {
+  Link,
+  useLocation,
+  useMatch,
+  useNavigate,
+  useNavigationType,
+} from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Flower2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { localizeProduct } from './lib/commerce/mockAdapter';
+import { getPopulatedCollections } from '@/data/bouquets';
+import { getProducts } from '@/lib/commerce';
+import { useCart } from '@/context/CartContext';
+import { Button } from '@/components/ui/button';
+import Navbar from '@/components/Navbar';
+import Hero from '@/components/Hero';
+import FilterBar from '@/components/FilterBar';
+import ProductCard from '@/components/ProductCard';
+import ProductPage from '@/components/ProductPage';
+import CartDrawer from '@/components/CartDrawer';
+import CareGuide from '@/components/CareGuide';
+import UnboxingExperience from '@/components/UnboxingExperience';
+import ServiceTrustStrip from '@/components/ServiceTrustStrip';
+import SearchOverlay from '@/components/SearchOverlay';
+import Footer from '@/components/Footer';
+
+export default function App() {
+  const { t } = useTranslation();
+  const [catalog, setCatalog] = useState([]);
+  const products = useMemo(
+    () => catalog.map((product) => localizeProduct(product, t)),
+    [catalog, t],
+  );
+  const [activeCollection, setActiveCollection] = useState('all');
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeOccasion, setActiveOccasion] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [sortBy, setSortBy] = useState('featured');
+  const [showWishlistOnly, setShowWishlistOnly] = useState(false);
+  const populatedCollections = useMemo(
+    () => getPopulatedCollections(products),
+    [products],
+  );
+
+  const [savedIds, setSavedIds] = useState(() => {
+    try {
+      const raw = window.localStorage.getItem('ms_flowers_saved_v1');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const route = useMatch('/products/:handle');
+  const location = useLocation();
+  const isHome = location.pathname === '/' || location.pathname === '/index.html';
+  const navigate = useNavigate();
+  const navigation = useNavigationType();
+  const selectedProduct = products.find(
+    (p) => p.handle === route?.params.handle,
+  );
+  const [loaded, setLoaded] = useState(false);
+  const [preview, setPreview] = useState(null);
+
+  const positions = React.useRef(new Map());
+  React.useLayoutEffect(() => {
+    window.history.scrollRestoration = 'manual';
+    return () => {
+      window.history.scrollRestoration = 'auto';
+    };
+  }, []);
+
+  React.useLayoutEffect(() => {
+    if (!loaded) return;
+    setPreview(null);
+    const previous = positions.current.get(location.key);
+    const section = document.getElementById(location.hash.slice(1));
+    if (navigation === 'POP' && previous !== undefined) {
+      window.scrollTo({ top: previous, behavior: 'instant' });
+    } else if (section) {
+      section.scrollIntoView({ behavior: 'instant' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    // Record before React removes the grid and the browser clamps scrollY.
+    const remember = () => positions.current.set(location.key, window.scrollY);
+    remember();
+    window.addEventListener('scroll', remember, { passive: true });
+    return () => window.removeEventListener('scroll', remember);
+  }, [location, loaded, navigation]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('ms_flowers_saved_v1', JSON.stringify(savedIds));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [savedIds]);
+
+  useEffect(() => {
+    document.title = selectedProduct
+      ? `${selectedProduct.title} — MS Flowers`
+      : `MS Flowers — ${t('studio')}`;
+  }, [selectedProduct, t]);
+
+  useEffect(() => {
+    setPreview(null);
+  }, [activeCategory, activeOccasion, searchQuery, sortBy, showWishlistOnly]);
+
+  const { addLine } = useCart();
+
+  useEffect(() => {
+    let active = true;
+    getProducts().then((data) => {
+      if (active) {
+        setCatalog(data);
+        setLoaded(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const inspect = (product) =>
+    navigate('/products/' + encodeURIComponent(product.handle));
+
+  const handleToggleSave = (id) => {
+    const exists = savedIds.includes(id);
+    setSavedIds(
+      exists ? savedIds.filter((item) => item !== id) : [...savedIds, id],
+    );
+    toast(exists ? t('removed') : t('addedFavorite'));
+  };
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    let list = products.filter((p) => {
+      if (showWishlistOnly && !savedIds.includes(p.id)) return false;
+      if (
+        activeCollection !== 'all' &&
+        (p.collection || 'the-bouquets') !== activeCollection
+      )
+        return false;
+      if (activeCategory !== 'all' && p.category !== activeCategory)
+        return false;
+      if (
+        activeOccasion !== 'all' &&
+        !p.occasionIds?.includes(activeOccasion)
+      )
+        return false;
+      if (!q) return true;
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.subtitle.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.metafields.wrapping?.toLowerCase().includes(q) ||
+        p.metafields.stems.some((s) => s.toLowerCase().includes(q))
+      );
+    });
+
+    if (sortBy === 'price-asc') {
+      list = [...list].sort(
+        (a, b) =>
+          Number(a.priceRange.minVariantPrice.amount) -
+          Number(b.priceRange.minVariantPrice.amount),
+      );
+    } else if (sortBy === 'price-desc') {
+      list = [...list].sort(
+        (a, b) =>
+          Number(b.priceRange.minVariantPrice.amount) -
+          Number(a.priceRange.minVariantPrice.amount),
+      );
+    }
+
+    return list;
+  }, [
+    products,
+    activeCollection,
+    activeCategory,
+    activeOccasion,
+    searchQuery,
+    sortBy,
+    showWishlistOnly,
+    savedIds,
+  ]);
+
+  return (
+    <>
+      <Navbar
+        wishlistCount={savedIds.length}
+        showWishlistOnly={showWishlistOnly}
+        onToggleWishlistFilter={() => {
+          setShowWishlistOnly((v) => !v);
+          navigate('/#collection');
+        }}
+        onOpenSearch={() => setSearchOpen(true)}
+      />
+
+      {route ? (
+        <main className="product-route">
+          {selectedProduct ? (
+            <ProductPage
+              key={selectedProduct.id}
+              product={selectedProduct}
+              isSaved={savedIds.includes(selectedProduct.id)}
+              onToggleSave={handleToggleSave}
+              onAddToCart={addLine}
+              related={products
+                .filter((p) => p.id !== selectedProduct.id)
+                .sort(
+                  (a, b) =>
+                    Number(b.category === selectedProduct.category) -
+                    Number(a.category === selectedProduct.category),
+                )
+                .slice(0, 3)}
+            />
+          ) : (
+            loaded && (
+              <div className="py-24 text-center">
+                <h1 className="mb-5 font-serif text-4xl">{t('noResults')}</h1>
+                <Button asChild>
+                  <Link to="/#collection">{t('browse')}</Link>
+                </Button>
+              </div>
+            )
+          )}
+        </main>
+      ) : !isHome ? (
+        <main className="mx-auto max-w-[1240px] px-5 py-24 text-center md:px-8">
+          <Flower2 className="mx-auto h-10 w-10 text-muted-foreground" />
+          <h1 className="mt-4 font-serif text-4xl font-medium">
+            {t('pageNotFound')}
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t('pageNotFoundHint')}
+          </p>
+          <Button asChild className="mt-6">
+            <Link to="/#collection">{t('browse')}</Link>
+          </Button>
+        </main>
+      ) : (
+        <main>
+          <Hero
+            featuredProduct={products[0]}
+            productCount={products.length || 6}
+            angle={preview?.source === 'hero' ? preview.angle : undefined}
+            onAngleChange={(angle) => setPreview({ source: 'hero', angle })}
+            onInspectFeatured={inspect}
+          />
+
+          <section id="collection" className="scroll-mt-[72px] py-14 md:py-20">
+            <div className="site-container">
+              <div className="mb-8 flex flex-col justify-between gap-3 md:flex-row md:items-end">
+                <div>
+                  <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-terracotta">
+                    {showWishlistOnly ? t('favorites') : t('studioCollection')}
+                  </div>
+                  <h2 className="font-serif text-[32px] font-normal leading-[1.15] tracking-[-0.01em] md:text-[38px]">
+                    {showWishlistOnly ? t('yourSaved') : t('seasonal')}
+                  </h2>
+                </div>
+                <p className="max-w-[420px] text-[13px] leading-relaxed text-muted-foreground">
+                  {t('hint')}
+                </p>
+              </div>
+
+              {populatedCollections.length > 1 && (
+                <div className="mb-6 flex items-center gap-6 border-b border-border pb-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveCollection('all')}
+                    className={`text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                      activeCollection === 'all'
+                        ? 'text-foreground underline underline-offset-8'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {t('all')}
+                  </button>
+                  {populatedCollections.map((col) => (
+                    <button
+                      key={col.id}
+                      type="button"
+                      onClick={() => setActiveCollection(col.id)}
+                      className={`text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                        activeCollection === col.id
+                          ? 'text-foreground underline underline-offset-8'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {col.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <FilterBar
+                activeCategory={activeCategory}
+                onCategoryChange={setActiveCategory}
+                activeOccasion={activeOccasion}
+                onOccasionChange={setActiveOccasion}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+              />
+
+              {filteredProducts.length === 0 ? (
+                <div className="rounded-[10px] border border-dashed border-border bg-secondary/40 px-5 py-14 text-center">
+                  <Flower2 className="mx-auto h-7 w-7 text-muted-foreground" strokeWidth={1.5} />
+                  <h3 className="mt-3 font-serif text-2xl font-normal">
+                    {t('noResults')}
+                  </h3>
+                  <p className="mt-1 text-[13px] text-muted-foreground">
+                    {t('tryAgain')}
+                  </p>
+                  <Button
+                    variant="outline"
+                    className="mt-5"
+                    onClick={() => {
+                      setActiveCollection('all');
+                      setActiveCategory('all');
+                      setActiveOccasion('all');
+                      setSearchQuery('');
+                      setShowWishlistOnly(false);
+                    }}
+                  >
+                    {t('reset')}
+                  </Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
+                  {filteredProducts.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      isSaved={savedIds.includes(product.id)}
+                      onToggleSave={handleToggleSave}
+                      onQuickAdd={(p) =>
+                        addLine({ product: p, variant: p.variants[0] })
+                      }
+                      activeAngle={
+                        preview?.source === product.id
+                          ? preview.angle
+                          : undefined
+                      }
+                      onAngleChange={(angle) =>
+                        setPreview({ source: product.id, angle })
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <UnboxingExperience />
+          <CareGuide />
+          <ServiceTrustStrip />
+        </main>
+      )}
+
+      <Footer />
+      <CartDrawer products={products} />
+      <SearchOverlay
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        products={products}
+      />
+    </>
+  );
+}
