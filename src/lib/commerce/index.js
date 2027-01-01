@@ -8,6 +8,10 @@ import {
 
 export { isShopifyConfigured, createShopifyCheckout };
 
+export function getInitialProducts() {
+  return isShopifyConfigured ? [] : getMockProducts();
+}
+
 export async function getProducts() {
   if (isShopifyConfigured) {
     return fetchShopifyProducts();

@@ -11,7 +11,7 @@ import { Flower2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { localizeProduct } from './lib/commerce/mockAdapter';
 import { getPopulatedCollections } from '@/data/bouquets';
-import { getProducts } from '@/lib/commerce';
+import { getInitialProducts, getProducts, isShopifyConfigured } from '@/lib/commerce';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
 import Navbar from '@/components/Navbar';
@@ -28,7 +28,7 @@ import Footer from '@/components/Footer';
 
 export default function App() {
   const { t } = useTranslation();
-  const [catalog, setCatalog] = useState([]);
+  const [catalog, setCatalog] = useState(() => getInitialProducts());
   const products = useMemo(
     () => catalog.map((product) => localizeProduct(product, t)),
     [catalog, t],
@@ -61,35 +61,52 @@ export default function App() {
   const selectedProduct = products.find(
     (p) => p.handle === route?.params.handle,
   );
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(() => !isShopifyConfigured);
   const [preview, setPreview] = useState(null);
 
-  const positions = React.useRef(new Map());
-  React.useLayoutEffect(() => {
-    window.history.scrollRestoration = 'manual';
-    return () => {
-      window.history.scrollRestoration = 'auto';
-    };
-  }, []);
+  const prevRouteRef = React.useRef({
+    key: location.key,
+    pathname: location.pathname,
+    hash: location.hash,
+  });
 
   React.useLayoutEffect(() => {
-    if (!loaded) return;
+    const prev = prevRouteRef.current;
+    prevRouteRef.current = {
+      key: location.key,
+      pathname: location.pathname,
+      hash: location.hash,
+    };
+
+    // Initial mount / page reload: leave native browser scroll restoration untouched.
+    if (
+      prev.key === location.key &&
+      prev.pathname === location.pathname &&
+      prev.hash === location.hash
+    ) {
+      return;
+    }
+
     setPreview(null);
-    const previous = positions.current.get(location.key);
-    const section = document.getElementById(location.hash.slice(1));
-    if (navigation === 'POP' && previous !== undefined) {
-      window.scrollTo({ top: previous, behavior: 'instant' });
-    } else if (section) {
-      section.scrollIntoView({ behavior: 'instant' });
-    } else {
+
+    // Browser Back/Forward (POP): defer to native browser scroll restoration.
+    if (navigation === 'POP') {
+      return;
+    }
+
+    // In-app PUSH / REPLACE navigation: scroll to hash target or top of new route.
+    if (location.hash) {
+      const section = document.getElementById(location.hash.slice(1));
+      if (section) {
+        section.scrollIntoView({ behavior: 'instant' });
+        return;
+      }
+    }
+
+    if (prev.pathname !== location.pathname) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-    // Record before React removes the grid and the browser clamps scrollY.
-    const remember = () => positions.current.set(location.key, window.scrollY);
-    remember();
-    window.addEventListener('scroll', remember, { passive: true });
-    return () => window.removeEventListener('scroll', remember);
-  }, [location, loaded, navigation]);
+  }, [location.key, location.pathname, location.hash, navigation]);
 
   useEffect(() => {
     try {
@@ -112,6 +129,7 @@ export default function App() {
   const { addLine } = useCart();
 
   useEffect(() => {
+    if (!isShopifyConfigured) return;
     let active = true;
     getProducts().then((data) => {
       if (active) {
@@ -217,19 +235,35 @@ export default function App() {
                 )
                 .slice(0, 3)}
             />
-          ) : (
-            loaded && (
-              <div className="py-24 text-center">
-                <h1 className="mb-5 font-serif text-4xl">{t('noResults')}</h1>
-                <Button asChild>
-                  <Link to="/#collection">{t('browse')}</Link>
-                </Button>
+          ) : !loaded ? (
+            <div
+              className="page-container min-h-[85dvh] pb-16 pt-16"
+              aria-busy="true"
+            >
+              <div className="product-detail-grid">
+                <div className="product-gallery">
+                  <div className="product-stage rounded-[10px] bg-studio" />
+                </div>
+                <div className="product-info space-y-5">
+                  <div className="h-5 w-24 rounded-full bg-secondary" />
+                  <div className="h-11 w-2/3 rounded-md bg-secondary" />
+                  <div className="h-6 w-20 rounded-md bg-secondary" />
+                  <div className="h-20 w-full rounded-md bg-secondary/70" />
+                  <div className="h-12 w-full rounded-full bg-secondary" />
+                </div>
               </div>
-            )
+            </div>
+          ) : (
+            <div className="py-24 text-center">
+              <h1 className="mb-5 font-serif text-4xl">{t('noResults')}</h1>
+              <Button asChild>
+                <Link to="/#collection">{t('browse')}</Link>
+              </Button>
+            </div>
           )}
         </main>
       ) : !isHome ? (
-        <main className="mx-auto max-w-[1240px] px-5 py-24 text-center md:px-8">
+        <main className="page-container py-24 text-center">
           <Flower2 className="mx-auto h-10 w-10 text-muted-foreground" />
           <h1 className="mt-4 font-serif text-4xl font-medium">
             {t('pageNotFound')}
@@ -252,7 +286,7 @@ export default function App() {
           />
 
           <section id="collection" className="scroll-mt-[72px] py-14 md:py-20">
-            <div className="site-container">
+            <div className="page-container">
               <div className="mb-8 flex flex-col justify-between gap-3 md:flex-row md:items-end">
                 <div>
                   <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-terracotta">
@@ -308,7 +342,20 @@ export default function App() {
                 onSortChange={setSortBy}
               />
 
-              {filteredProducts.length === 0 ? (
+              {!loaded ? (
+                <div
+                  className="grid min-h-[70dvh] grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12"
+                  aria-busy="true"
+                >
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <div key={i} className="flex flex-col">
+                      <div className="aspect-[3/4] rounded-[10px] bg-studio" />
+                      <div className="mt-3.5 h-6 w-2/3 rounded bg-secondary" />
+                      <div className="mt-2 h-4 w-1/2 rounded bg-secondary/70" />
+                    </div>
+                  ))}
+                </div>
+              ) : filteredProducts.length === 0 ? (
                 <div className="rounded-[10px] border border-dashed border-border bg-secondary/40 px-5 py-14 text-center">
                   <Flower2 className="mx-auto h-7 w-7 text-muted-foreground" strokeWidth={1.5} />
                   <h3 className="mt-3 font-serif text-2xl font-normal">
