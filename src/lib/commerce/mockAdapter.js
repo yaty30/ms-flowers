@@ -1,4 +1,5 @@
 import { BOUQUETS } from '@/data/bouquets';
+import { assetUrl } from '@/lib/utils';
 
 /**
  * Normalizes local studio bouquets into Shopify Storefront API-shaped Product models.
@@ -9,7 +10,7 @@ export function getMockProducts() {
     const images = Object.entries(b.images).map(([angle, url]) => ({
       id: `gid://shopify/MediaImage/${idx + 1}-${angle}`,
       angle,
-      url,
+      url: assetUrl(url),
       altText: `${b.name} — ${angle} view`,
     }));
 

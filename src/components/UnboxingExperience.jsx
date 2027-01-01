@@ -1,22 +1,23 @@
 import { useTranslation } from 'react-i18next';
 import React from 'react';
+import { assetUrl } from '@/lib/utils';
 
 const UNBOXING_ITEMS = [
   {
     num: '01',
-    image: '/images/bouquets/blush-and-sky/back.jpg',
+    image: '/images/unboxing/packaging.jpg',
     titleKey: 'unboxingWrapTitle',
     descKey: 'unboxingWrapDesc',
   },
   {
     num: '02',
-    image: '/images/bouquets/powder-mist/front.jpg',
+    image: '/images/unboxing/card.jpg',
     titleKey: 'unboxingCardTitle',
     descKey: 'unboxingCardDesc',
   },
   {
     num: '03',
-    image: '/images/bouquets/meadow-peaches/front.jpg',
+    image: '/images/unboxing/care.jpg',
     titleKey: 'unboxingCareTitle',
     descKey: 'unboxingCareDesc',
   },
@@ -27,7 +28,7 @@ export default function UnboxingExperience() {
 
   return (
     <section className="border-t border-border py-14 md:py-20">
-      <div className="site-container">
+      <div className="page-container">
         <div className="mb-10 flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
             <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-terracotta">
@@ -45,9 +46,9 @@ export default function UnboxingExperience() {
         <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-3 lg:gap-x-8">
           {UNBOXING_ITEMS.map((item) => (
             <article key={item.num} className="group flex flex-col">
-              <div className="aspect-[4/3] overflow-hidden rounded-[10px] bg-studio">
+              <div className="aspect-[3/4] overflow-hidden rounded-[10px] bg-studio">
                 <img
-                  src={item.image}
+                  src={assetUrl(item.image)}
                   alt={t(item.titleKey)}
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
