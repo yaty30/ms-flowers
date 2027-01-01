@@ -27,8 +27,10 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupCard } from '@/components/ui/radio-group';
+import { DeliveryDatePicker } from '@/components/ui/date-picker';
 import { Link } from 'react-router-dom';
 import { ADD_ONS, localizeAddon } from '@/data/addons';
+import { getDeliveryDateRange } from '@/lib/deliveryDates';
 import { formatMoney } from '@/lib/commerce';
 import { cn } from '@/lib/utils';
 
@@ -88,6 +90,9 @@ export default function ProductPage({
     images.find((image) => image.angle === 'front')?.angle || images[0]?.angle;
   const [angle, setAngle] = useState(firstAngle);
   const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id);
+  const [expectedDate, setExpectedDate] = useState(
+    () => getDeliveryDateRange().minIso,
+  );
   const [cardOption, setCardOption] = useState('print');
   const [cardTo, setCardTo] = useState('');
   const [cardFrom, setCardFrom] = useState('');
@@ -143,6 +148,7 @@ export default function ProductPage({
     onAddToCart({
       product,
       variant: activeVariant,
+      expectedDate,
       cardOption,
       cardTo: cardOption === 'print' ? cardTo : '',
       cardFrom: cardOption === 'print' ? cardFrom : '',
@@ -203,7 +209,7 @@ export default function ProductPage({
                   type="button"
                   onClick={() => cycleAngle(-1)}
                   aria-label={t('prev')}
-                  className="absolute left-2.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-foreground shadow-xs cursor-pointer"
+                  className="absolute left-2.5 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-foreground shadow-xs cursor-pointer"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -211,7 +217,7 @@ export default function ProductPage({
                   type="button"
                   onClick={() => cycleAngle(1)}
                   aria-label={t('next')}
-                  className="absolute right-2.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-foreground shadow-xs cursor-pointer"
+                  className="absolute right-2.5 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-foreground shadow-xs cursor-pointer"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
@@ -317,6 +323,29 @@ export default function ProductPage({
                 </RadioGroupCard>
               ))}
             </RadioGroup>
+          </div>
+
+          {/* Expected Delivery Date Selector (4–30 days ahead) */}
+          <div className="border-t border-border pt-5">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <label
+                htmlFor="pdp-delivery-date"
+                className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
+              >
+                {t('expectedDeliveryDate')}
+              </label>
+              <span className="text-[11px] text-terracotta">
+                {t('deliveryWindowBadge')}
+              </span>
+            </div>
+            <DeliveryDatePicker
+              id="pdp-delivery-date"
+              value={expectedDate}
+              onChange={setExpectedDate}
+            />
+            <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+              {t('deliveryLeadTimeNote')}
+            </p>
           </div>
 
           {/* Structured Greeting Card Customizer (Simplified — no nested outer card) */}
