@@ -1,6 +1,7 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
-import { MapPin, Clock, ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function Footer() {
@@ -23,54 +24,103 @@ export default function Footer() {
   return (
     <footer
       id="studio"
-      className="border-t border-border bg-secondary/50 pt-14 pb-10 text-muted-foreground md:pt-16"
+      className="scroll-mt-[72px] border-t border-border bg-secondary pt-12 pb-10 text-muted-foreground md:pt-16 lg:pt-20"
     >
       <div className="page-container">
-        <div className="grid grid-cols-1 gap-10 border-b border-border pb-12 lg:grid-cols-[1.15fr_1fr_1fr] lg:items-start">
+        <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.8fr_1fr_1.15fr] lg:gap-10">
+          {/* Column 1: Wordmark & Brand Statement */}
           <div>
-            <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.16em] text-terracotta">
-              {t('about')}
-            </div>
-            <h2 className="max-w-[380px] font-serif text-[28px] font-normal leading-[1.2] text-foreground md:text-[32px]">
-              {t('footer')}
-            </h2>
-          </div>
-
-          <div className="flex flex-col gap-2.5 text-[13px]">
-            <span className="inline-flex items-center gap-2 text-foreground/85">
-              <MapPin
-                className="h-3.5 w-3.5 shrink-0 text-olive"
-                strokeWidth={1.5}
-              />
-              {t('pickup')}
-            </span>
-            <span className="inline-flex items-center gap-2 text-foreground/85">
-              <Clock
-                className="h-3.5 w-3.5 shrink-0 text-olive"
-                strokeWidth={1.5}
-              />
-              {t('freshDaily')}
-            </span>
-            <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-              {t('sameDayNote')}
+            <Link
+              to="/#top"
+              className="inline-block font-serif text-[22px] font-medium uppercase tracking-[0.2em] text-foreground transition-colors duration-150 hover:text-terracotta"
+            >
+              MS Flowers
+            </Link>
+            <p className="mt-3 max-w-[320px] font-serif text-[18px] leading-[1.6] text-foreground md:text-[20px]">
+              {t('footerStatement')}
+            </p>
+            <p className="mt-2.5 text-[13px] leading-[1.7] text-muted-foreground">
+              {t('studio')}
             </p>
           </div>
 
+          {/* Column 2: Collections */}
           <div>
-            <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-foreground">
+            <div className="mb-3 text-[12px] font-medium uppercase tracking-[0.14em] text-foreground">
+              {t('collection')}
+            </div>
+            <ul className="space-y-2.5 text-[14px]">
+              <li>
+                <Link
+                  to="/#collection"
+                  className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                >
+                  {t('all')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/#collection"
+                  className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                >
+                  {t('la-collection-galerie')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/#unboxing"
+                  className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                >
+                  {t('unboxingEyebrow')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/#care-guide"
+                  className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                >
+                  {t('care')}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Delivery & Studio Info */}
+          <div>
+            <div className="mb-3 text-[12px] font-medium uppercase tracking-[0.14em] text-foreground">
+              {t('footerServiceTitle')}
+            </div>
+            <ul className="space-y-2.5 text-[14px] leading-[1.7] text-muted-foreground">
+              <li>
+                <Link
+                  to="/track-order"
+                  className="font-medium text-foreground underline-offset-4 transition-colors duration-150 hover:text-terracotta hover:underline"
+                >
+                  {t('trackOrder')}
+                </Link>
+              </li>
+              <li>{t('pickup')}</li>
+              <li>{t('freshDaily')}</li>
+              <li className="text-[13px]">{t('preorderAdvice')}</li>
+            </ul>
+          </div>
+
+          {/* Column 4: Newsletter */}
+          <div>
+            <div className="mb-3 text-[12px] font-medium uppercase tracking-[0.14em] text-foreground">
               {t('newsletterTitle')}
             </div>
-            <p className="mb-3 text-[12px] leading-relaxed text-muted-foreground">
+            <p className="mb-4 text-[14px] leading-[1.7] text-muted-foreground">
               {t('newsletterHint')}
             </p>
             {subscribed ? (
-              <div className="inline-flex items-center gap-2 text-[12px] font-medium text-olive">
+              <div className="inline-flex items-center gap-2 text-[14px] font-medium text-botanical">
                 <Check className="h-4 w-4" /> {t('newsletterSubscribed')}
               </div>
             ) : (
               <form
                 onSubmit={handleSubscribe}
-                className="flex items-center gap-2 border-b border-foreground/30 pb-1.5 focus-within:border-olive"
+                className="flex items-center gap-2 border-b border-foreground/35 pb-2 focus-within:border-botanical"
               >
                 <input
                   type="email"
@@ -78,11 +128,11 @@ export default function Footer() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t('newsletterPlaceholder')}
                   aria-label={t('newsletterPlaceholder')}
-                  className="w-full min-w-0 bg-transparent py-1 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+                  className="w-full min-w-0 bg-transparent py-1 text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium uppercase tracking-[0.12em] text-foreground transition-colors duration-150 hover:text-terracotta cursor-pointer"
+                  className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-foreground transition-colors duration-150 hover:text-terracotta cursor-pointer"
                 >
                   {t('newsletterSubmit')} <ArrowRight className="h-3.5 w-3.5" />
                 </button>
@@ -91,13 +141,11 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-2 pt-6 text-[12px] text-muted-foreground sm:flex-row sm:items-center">
-          <span className="font-serif text-[15px] uppercase tracking-[0.18em] text-foreground">
-            MS Flowers
-          </span>
+        <div className="flex flex-col items-start justify-between gap-2 border-t border-border pt-6 text-[13px] text-muted-foreground sm:flex-row sm:items-center">
           <span>
-            {t('studio')} · © {new Date().getFullYear()}
+            © {new Date().getFullYear()} MS Flowers. {t('footerRights')}
           </span>
+          <span>{t('footer')}</span>
         </div>
       </div>
     </footer>

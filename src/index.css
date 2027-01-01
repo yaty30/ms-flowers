@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-script: "Pinyon Script", "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Cormorant Garamond", "Noto Serif TC", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -27,6 +26,7 @@
   --color-studio: var(--studio);
   --color-terracotta: var(--terracotta);
   --color-olive: var(--olive);
+  --color-botanical: var(--botanical);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -35,28 +35,29 @@
 }
 
 :root {
-  --background: #f8f5f0;
-  --foreground: #292d28;
-  --studio: #f3efe8;
+  --background: #f8f5ef;
+  --foreground: #2f352e;
+  --studio: #f2eee6;
   --card: #fbf9f5;
-  --card-foreground: #292d28;
+  --card-foreground: #2f352e;
   --popover: #fbf9f5;
-  --popover-foreground: #292d28;
-  --primary: #292d28;
-  --primary-foreground: #f8f5f0;
-  --secondary: #efebe4;
-  --secondary-foreground: #292d28;
-  --muted: #efebe4;
-  --muted-foreground: #77766f;
-  --accent: #eae6de;
-  --accent-foreground: #545b4a;
+  --popover-foreground: #2f352e;
+  --primary: #2f352e;
+  --primary-foreground: #f8f5ef;
+  --secondary: #eeeae1;
+  --secondary-foreground: #2f352e;
+  --muted: #eeeae1;
+  --muted-foreground: #696f65;
+  --accent: #e8e4da;
+  --accent-foreground: #3d493b;
   --terracotta: #a87560;
-  --olive: #666d5b;
+  --olive: #77816b;
+  --botanical: #3d493b;
   --destructive: #b4534d;
-  --destructive-foreground: #f8f5f0;
+  --destructive-foreground: #f8f5ef;
   --border: #ded9d0;
   --input: #d5cfc4;
-  --ring: #666d5b;
+  --ring: #3d493b;
   --radius: 0.625rem;
 }
 
@@ -148,6 +149,11 @@
   input, textarea, [contenteditable="true"], [contenteditable=""] {
     cursor: text;
     caret-color: auto;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
   }
 
   a[href], button:enabled { cursor: pointer; }
