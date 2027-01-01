@@ -30,8 +30,7 @@ export function getPopulatedCollections(products) {
 }
 
 export const CATEGORIES = [
-  { id: 'all', label: 'All Bouquets' },
-  { id: 'la-collection-galerie', label: 'La Collection Galerie' },
+  { id: 'all', label: 'All Styles' },
   { id: 'pastel-blues', label: 'Pastel Blues' },
   { id: 'blush-peach', label: 'Blush & Peach' },
   { id: 'statement', label: 'Statement' },

@@ -327,18 +327,18 @@ export default function App() {
             onInspectFeatured={inspect}
           />
 
-          <section id="collection" className="scroll-mt-[72px] py-14 md:py-20">
+          <section id="collection" className="scroll-mt-[72px] py-9 md:py-16 lg:py-20">
             <div className="page-container">
-              <div className="mb-8 flex flex-col justify-between gap-3 md:flex-row md:items-end">
+              <div className="mb-5 flex flex-col justify-between gap-2 md:mb-8 md:flex-row md:items-end md:gap-3">
                 <div>
-                  <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-terracotta">
+                  <div className="mb-1 text-[11px] font-medium uppercase tracking-[0.16em] text-terracotta">
                     {showWishlistOnly ? t('favorites') : t('studioCollection')}
                   </div>
-                  <h2 className="font-serif text-[32px] font-normal leading-[1.15] tracking-[-0.01em] md:text-[38px]">
+                  <h2 className="font-serif text-[28px] font-normal leading-[1.15] tracking-[-0.01em] md:text-[38px]">
                     {showWishlistOnly ? t('yourSaved') : t('seasonal')}
                   </h2>
                 </div>
-                <p className="max-w-[420px] text-[13px] leading-relaxed text-muted-foreground">
+                <p className="hidden max-w-[420px] text-[13px] leading-relaxed text-muted-foreground md:block">
                   {t('hint')}
                 </p>
               </div>
@@ -386,7 +386,7 @@ export default function App() {
 
               {!loaded ? (
                 <div
-                  className="grid min-h-[70dvh] grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12"
+                  className="grid min-h-[70dvh] grid-cols-1 gap-x-3.5 gap-y-7 min-[360px]:grid-cols-2 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12"
                   aria-busy="true"
                 >
                   {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -421,7 +421,7 @@ export default function App() {
                   </Button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
+                <div className="grid grid-cols-1 gap-x-3.5 gap-y-7 min-[360px]:grid-cols-2 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
                   {filteredProducts.map((product) => (
                     <ProductCard
                       key={product.id}
@@ -472,7 +472,7 @@ export default function App() {
         onDismiss={welcomeGift.dismiss}
       />
       <WelcomeGiftTab
-        visible={welcomeGift.showFloatingTab && !route}
+        visible={welcomeGift.showFloatingTab && !route && !isTrackRoute}
         onClick={welcomeGift.openManually}
       />
     </>
