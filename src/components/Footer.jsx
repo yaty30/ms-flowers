@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { toast } from 'sonner';
+import { markNewsletterSubscribed } from '@/hooks/useWelcomeGift';
 
 export default function Footer() {
   const { t } = useTranslation();
@@ -16,6 +17,7 @@ export default function Footer() {
       toast.error(t('newsletterInvalid'));
       return;
     }
+    markNewsletterSubscribed();
     setSubscribed(true);
     setEmail('');
     toast.success(t('newsletterSuccess'));

@@ -26,6 +26,10 @@ import UnboxingExperience from '@/components/UnboxingExperience';
 import ServiceTrustStrip from '@/components/ServiceTrustStrip';
 import SearchOverlay from '@/components/SearchOverlay';
 import OrderTrackingPage from '@/components/OrderTrackingPage';
+import CartPage from '@/components/CartPage';
+import WelcomeGiftModal from '@/components/WelcomeGiftModal';
+import WelcomeGiftTab from '@/components/WelcomeGiftTab';
+import { useWelcomeGift } from '@/hooks/useWelcomeGift';
 import Footer from '@/components/Footer';
 
 export default function App() {
@@ -57,6 +61,7 @@ export default function App() {
   });
   const route = useMatch('/products/:handle');
   const isTrackRoute = Boolean(useMatch('/track-order'));
+  const isCartRoute = Boolean(useMatch('/cart'));
   const location = useLocation();
   const isHome = location.pathname === '/' || location.pathname === '/index.html';
   const navigate = useNavigate();
@@ -124,8 +129,10 @@ export default function App() {
       ? `${selectedProduct.title} — MS Flowers`
       : isTrackRoute
         ? `${t('trackOrder')} — MS Flowers`
-        : `MS Flowers — ${t('studio')}`;
-  }, [selectedProduct, isTrackRoute, t]);
+        : isCartRoute
+          ? `${t('yourBag')} — MS Flowers`
+          : `MS Flowers — ${t('studio')}`;
+  }, [selectedProduct, isTrackRoute, isCartRoute, t]);
 
   useEffect(() => {
     setPreview(null);
@@ -151,7 +158,18 @@ export default function App() {
     navigate('/#collection');
   };
 
-  const { addLine } = useCart();
+  const { addLine, isOpen: cartOpen, appliedDiscount, applyDiscount } = useCart();
+
+  const welcomeGift = useWelcomeGift({
+    blocked: cartOpen || searchOpen || isCartRoute,
+    hasAppliedWelcomeDiscount: Boolean(appliedDiscount),
+  });
+
+  const handleApplyWelcomeOffer = (offer) => {
+    applyDiscount(offer);
+    welcomeGift.dismiss();
+    toast.success(t('welcomeGift.appliedToast', { code: offer.code }));
+  };
 
   useEffect(() => {
     if (!isShopifyConfigured) return;
@@ -284,6 +302,8 @@ export default function App() {
         </main>
       ) : isTrackRoute ? (
         <OrderTrackingPage products={products} />
+      ) : isCartRoute ? (
+        <CartPage products={products} />
       ) : !isHome ? (
         <main className="page-container py-24 text-center">
           <Flower2 className="mx-auto h-10 w-10 text-muted-foreground" />
@@ -324,14 +344,14 @@ export default function App() {
               </div>
 
               {populatedCollections.length > 1 && (
-                <div className="mb-6 flex items-center gap-6 border-b border-border pb-3">
+                <div className="no-scrollbar mb-6 flex items-center gap-6 overflow-x-auto border-b border-border">
                   <button
                     type="button"
                     onClick={() => setActiveCollection('all')}
-                    className={`text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                    className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 pt-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                       activeCollection === 'all'
-                        ? 'text-foreground underline underline-offset-8'
-                        : 'text-muted-foreground hover:text-foreground'
+                        ? 'border-foreground text-foreground'
+                        : 'border-transparent text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     {t('all')}
@@ -341,10 +361,10 @@ export default function App() {
                       key={col.id}
                       type="button"
                       onClick={() => setActiveCollection(col.id)}
-                      className={`text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                      className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 pt-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                         activeCollection === col.id
-                          ? 'text-foreground underline underline-offset-8'
-                          : 'text-muted-foreground hover:text-foreground'
+                          ? 'border-foreground text-foreground'
+                          : 'border-transparent text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       {col.label}
@@ -439,6 +459,21 @@ export default function App() {
         onOpenChange={setSearchOpen}
         products={products}
         onApplySearch={handleApplyOverlaySearch}
+      />
+      <WelcomeGiftModal
+        open={welcomeGift.open}
+        onOpenChange={welcomeGift.setOpen}
+        claimedOffer={welcomeGift.claimedOffer}
+        submitting={welcomeGift.submitting}
+        errorCode={welcomeGift.errorCode}
+        onClearError={welcomeGift.clearError}
+        onSubmitEmail={welcomeGift.submitEmail}
+        onApplyOffer={handleApplyWelcomeOffer}
+        onDismiss={welcomeGift.dismiss}
+      />
+      <WelcomeGiftTab
+        visible={welcomeGift.showFloatingTab && !route}
+        onClick={welcomeGift.openManually}
       />
     </>
   );
