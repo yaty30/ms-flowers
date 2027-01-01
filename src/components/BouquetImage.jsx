@@ -8,7 +8,7 @@ export default function BouquetImage({ images, active, className, ...props }) {
       src={image.url}
       alt={image.altText}
       aria-hidden={image !== active}
-      className={'bouquet-view absolute inset-0 ' + className}
+      className={'bouquet-view absolute inset-0 object-center ' + className}
     />
   ));
 }
