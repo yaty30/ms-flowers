@@ -1,23 +1,21 @@
 import i18n from '@/i18n';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import {
+  clampDeliveryDate,
+  getDeliveryDateRange,
+  isDeliveryDateValid,
+} from '@/lib/deliveryDates';
 
 const CART_STORAGE_KEY = 'ms_flowers_cart_v1';
 const FULFILLMENT_STORAGE_KEY = 'ms_flowers_fulfillment_v1';
+const DISCOUNT_STORAGE_KEY = 'ms_flowers_discount_v1';
 
 export const TIME_SLOTS = [
   { id: 'morning', label: '10:00 – 13:00' },
   { id: 'afternoon', label: '13:00 – 17:00' },
   { id: 'evening', label: '17:00 – 20:00' },
 ];
-
-function getTodayIso() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
 
 function readStorage(key, fallback) {
   try {
@@ -34,13 +32,16 @@ export function CartProvider({ children }) {
   const [lines, setLines] = useState(() => readStorage(CART_STORAGE_KEY, []));
   const [fulfillment, setFulfillmentState] = useState(() => {
     const saved = readStorage(FULFILLMENT_STORAGE_KEY, null);
-    const today = getTodayIso();
+    const { minIso } = getDeliveryDateRange();
     return {
       method: saved?.method === 'pickup' ? 'pickup' : 'delivery',
-      date: saved?.date && saved.date >= today ? saved.date : today,
+      date: isDeliveryDateValid(saved?.date) ? saved.date : minIso,
       timeSlot: saved?.timeSlot || TIME_SLOTS[0].id,
     };
   });
+  const [appliedDiscount, setAppliedDiscount] = useState(() =>
+    readStorage(DISCOUNT_STORAGE_KEY, null),
+  );
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -62,15 +63,60 @@ export function CartProvider({ children }) {
     }
   }, [fulfillment]);
 
-  const setFulfillment = (patch) => {
-    setFulfillmentState((prev) => ({ ...prev, ...patch }));
+  useEffect(() => {
+    try {
+      if (appliedDiscount) {
+        window.localStorage.setItem(
+          DISCOUNT_STORAGE_KEY,
+          JSON.stringify(appliedDiscount),
+        );
+      } else {
+        window.localStorage.removeItem(DISCOUNT_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [appliedDiscount]);
+
+  const applyDiscount = (discount) => {
+    if (!discount?.code) return;
+    setAppliedDiscount(discount);
   };
 
-  const addLine = ({ product, variant, giftNote = '', cardOption, cardTo = '', cardFrom = '' }) => {
+  const removeDiscount = () => setAppliedDiscount(null);
+
+  const setFulfillment = (patch) => {
+    setFulfillmentState((prev) => {
+      const next = { ...prev, ...patch };
+      if (patch.date !== undefined) {
+        next.date = clampDeliveryDate(patch.date);
+      }
+      return next;
+    });
+  };
+
+  const addLine = ({
+    product,
+    variant,
+    giftNote = '',
+    cardOption,
+    cardTo = '',
+    cardFrom = '',
+    expectedDate,
+  }) => {
     const cleanNote = giftNote.trim();
     const cleanTo = cardTo.trim();
     const cleanFrom = cardFrom.trim();
+    const isAddon = String(product.id || '').startsWith('addon-');
     const attributes = [];
+
+    if (!isAddon) {
+      const resolvedDate = clampDeliveryDate(expectedDate || fulfillment.date);
+      attributes.push({ key: 'Expected Delivery Date', value: resolvedDate });
+      if (expectedDate && isDeliveryDateValid(expectedDate)) {
+        setFulfillmentState((prev) => ({ ...prev, date: resolvedDate }));
+      }
+    }
 
     if (cardOption === 'blank') {
       attributes.push({ key: 'Card Option', value: 'Blank Card' });
@@ -106,7 +152,15 @@ export function CartProvider({ children }) {
       ];
     });
 
-    toast.success(i18n.t('added', { name: product.title, size: variant.title }));
+    if (!isOpen) {
+      toast.success(i18n.t('addedToBag'), {
+        duration: 3000,
+        action: {
+          label: `${i18n.t('viewBag')} →`,
+          onClick: () => setIsOpen(true),
+        },
+      });
+    }
   };
 
   const updateQuantity = (lineId, delta) => {
@@ -121,6 +175,55 @@ export function CartProvider({ children }) {
 
   const removeLine = (lineId) => {
     setLines((prev) => prev.filter((l) => l.id !== lineId));
+  };
+
+  const updateLineCard = (
+    lineId,
+    { cardOption = 'print', cardTo = '', cardFrom = '', giftNote = '' },
+  ) => {
+    const cleanNote = giftNote.trim();
+    const cleanTo = cardTo.trim();
+    const cleanFrom = cardFrom.trim();
+
+    setLines((prev) =>
+      prev.map((l) => {
+        if (l.id !== lineId) return l;
+        const preserved = (l.attributes || []).filter(
+          (a) => a.key === 'Expected Delivery Date',
+        );
+        const cardAttrs = [];
+        if (cardOption === 'blank') {
+          cardAttrs.push({ key: 'Card Option', value: 'Blank Card' });
+        } else if (cardOption === 'none') {
+          cardAttrs.push({ key: 'Card Option', value: 'No Card' });
+        } else if (cleanNote || cleanTo || cleanFrom) {
+          cardAttrs.push({ key: 'Card Option', value: 'Printed Message' });
+          if (cleanTo) cardAttrs.push({ key: 'To', value: cleanTo });
+          if (cleanFrom) cardAttrs.push({ key: 'From', value: cleanFrom });
+          if (cleanNote) cardAttrs.push({ key: 'Gift Note', value: cleanNote });
+        }
+        return { ...l, attributes: [...preserved, ...cardAttrs] };
+      }),
+    );
+  };
+
+  const updateLineDeliveryDate = (lineId, isoDate) => {
+    const validDate = clampDeliveryDate(isoDate);
+    setLines((prev) =>
+      prev.map((l) => {
+        if (l.id !== lineId) return l;
+        const rest = (l.attributes || []).filter(
+          (a) => a.key !== 'Expected Delivery Date',
+        );
+        return {
+          ...l,
+          attributes: [
+            { key: 'Expected Delivery Date', value: validDate },
+            ...rest,
+          ],
+        };
+      }),
+    );
   };
 
   const clearCart = () => setLines([]);
@@ -143,27 +246,45 @@ export function CartProvider({ children }) {
       (sum, l) => sum + Number(l.variant.price.amount) * l.quantity,
       0,
     );
+    const meetsMinimum =
+      !appliedDiscount?.minimumOrderAmount ||
+      subtotalAmount >= Number(appliedDiscount.minimumOrderAmount);
+    const discountAmount =
+      appliedDiscount && meetsMinimum && subtotalAmount > 0
+        ? Math.round(
+            subtotalAmount * (Number(appliedDiscount.discountPercent || 0) / 100) * 100,
+          ) / 100
+        : 0;
+    const totalAmount = Math.max(0, Math.round((subtotalAmount - discountAmount) * 100) / 100);
 
     return {
       lines,
       totalQuantity,
       cost: {
         subtotalAmount: { amount: String(subtotalAmount), currencyCode: 'USD' },
+        discountAmount: { amount: String(discountAmount), currencyCode: 'USD' },
+        totalAmount: { amount: String(totalAmount), currencyCode: 'USD' },
       },
+      appliedDiscount,
+      applyDiscount,
+      removeDiscount,
       fulfillment,
       setFulfillment,
       getFulfillmentAttributes,
-      minDate: getTodayIso(),
+      minDate: getDeliveryDateRange().minIso,
+      maxDate: getDeliveryDateRange().maxIso,
       isOpen,
       openCart: () => setIsOpen(true),
       closeCart: () => setIsOpen(false),
       setIsOpen,
       addLine,
       updateQuantity,
+      updateLineCard,
+      updateLineDeliveryDate,
       removeLine,
       clearCart,
     };
-  }, [lines, fulfillment, isOpen]);
+  }, [lines, appliedDiscount, fulfillment, isOpen]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

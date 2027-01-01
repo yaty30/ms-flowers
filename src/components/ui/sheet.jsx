@@ -43,17 +43,17 @@ export function SheetHeader({ className, children, ...props }) {
   return (
     <div
       className={cn(
-        'flex items-center justify-between border-b border-border px-5 py-4',
+        'flex items-center justify-between border-b border-border px-5 py-4 sm:px-6',
         className
       )}
       {...props}
     >
       {children}
       <DialogPrimitive.Close
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring"
+        className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-foreground/80 transition-colors duration-150 hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label={t('closeDrawer')}
       >
-        <X className="h-5 w-5" />
+        <X className="h-5 w-5" strokeWidth={1.5} />
       </DialogPrimitive.Close>
     </div>
   );
