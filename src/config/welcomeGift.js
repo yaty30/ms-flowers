@@ -14,5 +14,6 @@ export const WELCOME_GIFT_CONFIG = {
   scrollTriggerRatio: 0.3,
   dismissDurationDays: 14,
   photoPath: '/images/unboxing/card.jpg',
-  privacyPolicyPath: '/#studio',
+  // Set to a real privacy policy URL/route once published (null hides misleading links)
+  privacyPolicyPath: null,
 };

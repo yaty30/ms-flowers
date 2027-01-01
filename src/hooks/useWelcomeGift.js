@@ -107,37 +107,59 @@ export function useWelcomeGift({
     return true;
   }, [blocked]);
 
-  // Trigger after 10s of active browsing OR 30% page scroll (whichever occurs first)
+  // Trigger after 10s of active browsing OR 30% page scroll, gated by a short idle period
+  // so it never interrupts active scrolling, navigation, form editing, or open overlays.
   useEffect(() => {
     if (!isEligibleForAutoDisplay || open || blocked) return undefined;
 
-    let triggered = false;
-    const triggerOnce = () => {
-      if (triggered) return;
-      if (tryAutoOpen()) {
-        triggered = true;
-      }
+    let qualified = false;
+    let idleTimer = null;
+    const IDLE_DELAY_MS = 1600;
+
+    const scheduleIdleOpen = () => {
+      if (!qualified) return;
+      if (idleTimer) window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        tryAutoOpen();
+      }, IDLE_DELAY_MS);
     };
 
-    const timer = window.setTimeout(
-      triggerOnce,
+    const markQualified = () => {
+      if (qualified) return;
+      qualified = true;
+      scheduleIdleOpen();
+    };
+
+    const delayTimer = window.setTimeout(
+      markQualified,
       WELCOME_GIFT_CONFIG.displayDelayMs,
     );
 
     const onScroll = () => {
       const scrollable =
         document.documentElement.scrollHeight - window.innerHeight;
-      if (scrollable <= 0) return;
-      const ratio = window.scrollY / scrollable;
-      if (ratio >= WELCOME_GIFT_CONFIG.scrollTriggerRatio) {
-        triggerOnce();
+      if (scrollable > 0) {
+        const ratio = window.scrollY / scrollable;
+        if (ratio >= WELCOME_GIFT_CONFIG.scrollTriggerRatio) {
+          qualified = true;
+        }
       }
+      if (qualified) scheduleIdleOpen();
+    };
+
+    const onUserActivity = () => {
+      if (qualified) scheduleIdleOpen();
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pointerdown', onUserActivity, { passive: true });
+    window.addEventListener('keydown', onUserActivity, { passive: true });
     return () => {
-      window.clearTimeout(timer);
+      window.clearTimeout(delayTimer);
+      if (idleTimer) window.clearTimeout(idleTimer);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointerdown', onUserActivity);
+      window.removeEventListener('keydown', onUserActivity);
     };
   }, [isEligibleForAutoDisplay, open, blocked, tryAutoOpen]);
 
