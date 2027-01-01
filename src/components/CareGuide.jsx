@@ -16,7 +16,7 @@ export default function CareGuide() {
       id="care-guide"
       className="border-t border-border bg-secondary/55 py-14 md:py-20"
     >
-      <div className="site-container">
+      <div className="page-container">
         <div className="mb-10 flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
             <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-terracotta">

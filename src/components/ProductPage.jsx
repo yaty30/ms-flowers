@@ -153,7 +153,7 @@ export default function ProductPage({
   const remainingChars = Math.max(0, MAX_CARD_CHARS - giftNote.length);
 
   return (
-    <div className="site-container pb-16">
+    <div className="page-container pb-16">
       <nav className="flex items-center gap-3 py-5 text-[12px] text-muted-foreground lg:py-7">
         <Link
           className="flex items-center gap-2 hover:underline"
@@ -167,7 +167,7 @@ export default function ProductPage({
         </span>
       </nav>
 
-      <div className="product-layout">
+      <div className="product-detail-grid">
         {/* Left: Sticky Multi-Angle Gallery */}
         <div className="product-gallery">
           <div
@@ -180,7 +180,7 @@ export default function ProductPage({
                 images={images}
                 active={activeImage}
                 onClick={() => setZoomed(true)}
-                className="h-full w-full object-cover transition-opacity duration-300 cursor-zoom-in"
+                className="h-full w-full object-contain transition-opacity duration-300 cursor-zoom-in"
               />
             )}
 
@@ -256,33 +256,34 @@ export default function ProductPage({
         </div>
 
         {/* Right: Editorial Info & Buy Box */}
-        <section className="product-info flex min-w-0 flex-col gap-5">
+        <section className="product-info flex min-w-0 flex-col gap-6">
           <div>
             <Badge
               variant="sage"
-              className="mb-2.5 text-[11px] uppercase tracking-[0.1em]"
+              className="mb-3 text-[11px] uppercase tracking-[0.1em]"
             >
               {product.metafields.badge}
             </Badge>
-            <h1 className="font-serif text-[32px] font-normal leading-[1.12] tracking-[-0.01em] md:text-[40px]">
+            <h1 className="font-serif text-[36px] font-normal leading-[1.1] tracking-[-0.01em] lg:text-[44px]">
               {product.title}
             </h1>
-            <div className="mt-2 font-sans text-[16px] font-medium tabular-nums text-foreground">
+            <div className="mt-2.5 font-sans text-[17px] font-medium tabular-nums text-foreground">
               {formatMoney(activeVariant.price)}
             </div>
           </div>
 
-          {/* Emotional Narrative + Flower Meaning (Always visible) */}
-          <div className="space-y-3">
-            <p className="text-[15px] leading-7 text-muted-foreground">
+          {/* Emotional Narrative + Flower Meaning (Borderless editorial treatment) */}
+          <div className="space-y-4">
+            <p className="text-[15px] leading-[1.7] text-muted-foreground">
               {product.description}
             </p>
             {product.metafields.meaning && (
-              <div className="rounded-xl border border-border/80 bg-card/80 px-4 py-3.5">
-                <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-terracotta">
-                  <Flower2 className="h-3.5 w-3.5" /> {t('flowerMeaning')}
+              <div className="border-l-2 border-terracotta/55 pl-4 py-0.5">
+                <div className="mb-1 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-terracotta">
+                  <Flower2 className="h-3.5 w-3.5" strokeWidth={1.6} />{' '}
+                  {t('flowerMeaning')}
                 </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">
+                <p className="text-[14px] leading-relaxed text-muted-foreground">
                   {product.metafields.meaning}
                 </p>
               </div>
@@ -290,8 +291,8 @@ export default function ProductPage({
           </div>
 
           {/* Variant Size Selector */}
-          <div>
-            <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+          <div className="border-t border-border pt-5">
+            <div className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               {t('size')}
             </div>
             <RadioGroup
@@ -302,14 +303,14 @@ export default function ProductPage({
             >
               {variants.map((variant) => (
                 <RadioGroupCard key={variant.id} value={variant.id}>
-                  <div className="flex flex-wrap items-center justify-between gap-1 text-sm font-semibold">
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-[14px] font-medium">
                     <span>{variant.title}</span>
                     <span className="tabular-nums">
                       {formatMoney(variant.price)}
                     </span>
                   </div>
                   {variant.subtitle && (
-                    <div className="mt-0.5 text-xs text-muted-foreground">
+                    <div className="mt-0.5 text-[12px] text-muted-foreground">
                       {variant.subtitle}
                     </div>
                   )}
@@ -318,19 +319,17 @@ export default function ProductPage({
             </RadioGroup>
           </div>
 
-          {/* Structured Greeting Card Customizer */}
-          <div className="rounded-2xl border border-border/80 bg-card/70 p-4">
+          {/* Structured Greeting Card Customizer (Simplified — no nested outer card) */}
+          <div className="border-t border-border pt-5">
             <div className="mb-2.5 flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                 {t('greetingCard')}
               </span>
-              <span className="text-[11px] font-medium text-[#4d624f]">
-                {t('free')}
-              </span>
+              <span className="text-[12px] text-olive">{t('free')}</span>
             </div>
 
             <div
-              className="grid grid-cols-3 gap-1.5 rounded-full border border-border bg-background p-1"
+              className="grid grid-cols-3 gap-1.5 rounded-full border border-border bg-secondary/60 p-1"
               role="group"
               aria-label={t('greetingCard')}
             >
@@ -347,9 +346,9 @@ export default function ProductPage({
                     aria-pressed={active}
                     onClick={() => setCardOption(opt.id)}
                     className={cn(
-                      'h-8 rounded-full px-2 text-[11px] font-semibold transition-colors cursor-pointer truncate',
+                      'h-8 rounded-full px-2 text-[12px] font-medium transition-colors duration-150 cursor-pointer truncate',
                       active
-                        ? 'bg-primary text-primary-foreground'
+                        ? 'bg-olive text-primary-foreground'
                         : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
@@ -360,12 +359,12 @@ export default function ProductPage({
             </div>
 
             {cardOption === 'print' && (
-              <div className="mt-3 space-y-2.5">
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="mt-3.5 space-y-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="card-to"
-                      className="mb-1 block text-[11px] font-medium text-muted-foreground"
+                      className="mb-1 block text-[12px] font-medium text-muted-foreground"
                     >
                       {t('cardTo')}
                     </label>
@@ -375,13 +374,13 @@ export default function ProductPage({
                       placeholder={t('cardToPlaceholder')}
                       value={cardTo}
                       onChange={(e) => setCardTo(e.target.value)}
-                      className="h-9 rounded-xl bg-background text-xs"
+                      className="h-10 rounded-lg bg-card text-[14px]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="card-from"
-                      className="mb-1 block text-[11px] font-medium text-muted-foreground"
+                      className="mb-1 block text-[12px] font-medium text-muted-foreground"
                     >
                       {t('cardFrom')}
                     </label>
@@ -391,13 +390,13 @@ export default function ProductPage({
                       placeholder={t('cardFromPlaceholder')}
                       value={cardFrom}
                       onChange={(e) => setCardFrom(e.target.value)}
-                      className="h-9 rounded-xl bg-background text-xs"
+                      className="h-10 rounded-lg bg-card text-[14px]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <div className="mb-1 flex items-center justify-between text-[11px] text-muted-foreground">
+                  <div className="mb-1 flex items-center justify-between text-[12px] text-muted-foreground">
                     <label htmlFor="gift-note" className="font-medium">
                       {t('cardMessage')}
                     </label>
@@ -411,7 +410,7 @@ export default function ProductPage({
                     placeholder={t('message')}
                     value={giftNote}
                     onChange={(e) => setGiftNote(e.target.value)}
-                    className="min-h-[72px] text-xs"
+                    className="min-h-[80px] rounded-lg bg-card text-[14px]"
                   />
                 </div>
               </div>
@@ -419,14 +418,14 @@ export default function ProductPage({
           </div>
 
           {/* Primary Add to Bag CTA */}
-          <div className="product-actions flex gap-2.5">
+          <div className="product-actions flex gap-3">
             <Button
               size="lg"
-              className="h-12 flex-1 rounded-full px-4 text-xs uppercase tracking-[0.14em]"
+              className="h-12 flex-1 rounded-full px-5 text-[12px] uppercase tracking-[0.12em]"
               onClick={handleAdd}
             >
-              <ShoppingBag className="h-4 w-4" /> {t('add')} —{' '}
-              {formatMoney(activeVariant.price)}
+              <ShoppingBag className="h-4 w-4" strokeWidth={1.6} /> {t('add')}{' '}
+              — {formatMoney(activeVariant.price)}
             </Button>
             <Button
               variant="outline"
@@ -437,18 +436,19 @@ export default function ProductPage({
             >
               <Heart
                 className="h-5 w-5"
-                fill={isSaved ? '#a8543d' : 'none'}
-                color={isSaved ? '#a8543d' : 'currentColor'}
+                strokeWidth={1.6}
+                fill={isSaved ? '#a87560' : 'none'}
+                color={isSaved ? '#a87560' : 'currentColor'}
               />
             </Button>
           </div>
 
-          {/* Add-Ons Card */}
-          <div className="min-w-0 overflow-hidden rounded-2xl border border-border/80 bg-card/70 p-4">
-            <div className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+          {/* Complete Your Gift Add-Ons (Simplified — clean hairline list directly on canvas) */}
+          <div className="border-t border-border pt-5">
+            <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               {t('completeGift')}
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="divide-y divide-border/70">
               {ADD_ONS.map((rawAddon) => {
                 const addon = localizeAddon(rawAddon, t);
                 const Icon =
@@ -460,22 +460,23 @@ export default function ProductPage({
                 return (
                   <div
                     key={addon.id}
-                    className="flex min-w-0 items-center justify-between gap-2.5 rounded-xl bg-background px-3 py-2"
+                    className="flex min-w-0 items-center justify-between gap-3 py-3"
                   >
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent text-[#4d624f]">
-                        <Icon className="h-4 w-4" />
-                      </span>
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <Icon
+                        className="h-4 w-4 shrink-0 text-olive"
+                        strokeWidth={1.5}
+                      />
                       <div className="min-w-0">
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="truncate text-sm font-medium text-foreground">
+                        <div className="flex items-baseline gap-2">
+                          <span className="truncate text-[14px] font-medium text-foreground">
                             {addon.title}
                           </span>
-                          <span className="shrink-0 text-xs font-semibold tabular-nums text-terracotta">
+                          <span className="shrink-0 text-[13px] font-medium tabular-nums text-terracotta">
                             +{formatMoney(addon.variants[0].price)}
                           </span>
                         </div>
-                        <div className="line-clamp-2 text-xs leading-snug text-muted-foreground">
+                        <div className="line-clamp-2 text-[13px] leading-snug text-muted-foreground">
                           {addon.subtitle}
                         </div>
                       </div>
@@ -483,7 +484,7 @@ export default function ProductPage({
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 min-w-[68px] shrink-0 px-3 text-xs"
+                      className="h-8 min-w-[68px] shrink-0 px-3 text-[11px] uppercase tracking-[0.08em]"
                       onClick={() =>
                         onAddToCart({
                           product: addon,

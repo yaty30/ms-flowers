@@ -21,7 +21,7 @@ export default function Hero({
 
   return (
     <section id="top" className="border-b border-border py-10 md:py-14 lg:py-16">
-      <div className="site-container">
+      <div className="page-container">
         <div className="grid grid-cols-1 items-center gap-8 md:gap-10 lg:grid-cols-[1fr_1.02fr] lg:gap-16">
           {/* Left Editorial Column */}
           <div>
@@ -61,7 +61,7 @@ export default function Hero({
             <div className="hidden max-w-[400px] grid-cols-3 gap-6 border-t border-border pt-6 lg:grid">
               <div>
                 <div className="font-serif text-2xl font-normal leading-none">
-                  0{productCount}
+                  {String(productCount).padStart(2, '0')}
                 </div>
                 <div className="mt-1.5 text-[11px] tracking-[0.08em] uppercase text-muted-foreground">
                   {t('designs')}

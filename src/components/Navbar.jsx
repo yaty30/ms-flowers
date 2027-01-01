@@ -26,7 +26,7 @@ export default function Navbar({
 
   return (
     <header className="sticky top-0 z-40 h-[68px] border-b border-border bg-background/92 backdrop-blur-md lg:h-[72px]">
-      <div className="site-container grid h-full grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div className="page-container grid h-full grid-cols-[1fr_auto_1fr] items-center gap-2">
         {/* Left: Mobile menu button / Desktop restrained navigation */}
         <div className="flex items-center">
           <Button

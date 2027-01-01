@@ -25,7 +25,7 @@ export default function Footer() {
       id="studio"
       className="border-t border-border bg-secondary/50 pt-14 pb-10 text-muted-foreground md:pt-16"
     >
-      <div className="site-container">
+      <div className="page-container">
         <div className="grid grid-cols-1 gap-10 border-b border-border pb-12 lg:grid-cols-[1.15fr_1fr_1fr] lg:items-start">
           <div>
             <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.16em] text-terracotta">

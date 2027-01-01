@@ -22,7 +22,7 @@ export default function ServiceTrustStrip() {
       aria-label={t('trustLabel')}
       className="border-t border-border bg-background py-12 md:py-16"
     >
-      <div className="site-container">
+      <div className="page-container">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
           {PILLARS.map((pillar) => {
             const Icon = pillar.icon;
