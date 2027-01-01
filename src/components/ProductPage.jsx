@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import BouquetImage from './BouquetImage';
+import PhotoLightbox from './PhotoLightbox';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
@@ -59,6 +60,7 @@ function AccordionSection({ icon: Icon, title, defaultOpen = false, children }) 
         />
       </button>
       <div
+        inert={!open || undefined}
         aria-hidden={!open}
         className={cn(
           'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
@@ -93,7 +95,7 @@ export default function ProductPage({
   const [expectedDate, setExpectedDate] = useState(
     () => getDeliveryDateRange().minIso,
   );
-  const [cardOption, setCardOption] = useState('print');
+  const [cardOption, setCardOption] = useState('blank');
   const [cardTo, setCardTo] = useState('');
   const [cardFrom, setCardFrom] = useState('');
   const [giftNote, setGiftNote] = useState('');
@@ -186,7 +188,7 @@ export default function ProductPage({
                 images={images}
                 active={activeImage}
                 onClick={() => setZoomed(true)}
-                className="h-full w-full object-contain transition-opacity duration-300 cursor-zoom-in"
+                className="h-full w-full object-contain object-center transition-opacity duration-300 cursor-zoom-in"
               />
             )}
 
@@ -278,23 +280,10 @@ export default function ProductPage({
             </div>
           </div>
 
-          {/* Emotional Narrative + Flower Meaning (Borderless editorial treatment) */}
-          <div className="space-y-4">
-            <p className="text-[15px] leading-[1.7] text-muted-foreground">
-              {product.description}
-            </p>
-            {product.metafields.meaning && (
-              <div className="border-l-2 border-terracotta/55 pl-4 py-0.5">
-                <div className="mb-1 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-terracotta">
-                  <Flower2 className="h-3.5 w-3.5" strokeWidth={1.6} />{' '}
-                  {t('flowerMeaning')}
-                </div>
-                <p className="text-[14px] leading-relaxed text-muted-foreground">
-                  {product.metafields.meaning}
-                </p>
-              </div>
-            )}
-          </div>
+          {/* Emotional Narrative (Flower meaning moved to collapsible accordion below) */}
+          <p className="text-[15px] leading-[1.7] text-muted-foreground">
+            {product.description}
+          </p>
 
           {/* Variant Size Selector */}
           <div className="border-t border-border pt-5">
@@ -529,8 +518,17 @@ export default function ProductPage({
             </div>
           </div>
 
-          {/* 4 Hairline Editorial Accordions (Léselle × Ronas IT inspired) */}
+          {/* Hairline Editorial Accordions */}
           <div className="divide-y divide-border/80 border-y border-border/80">
+            {/* 0. Flower Symbolism (moved here so Add to Bag stays above the fold) */}
+            {product.metafields.meaning && (
+              <AccordionSection icon={Flower2} title={t('flowerMeaning')}>
+                <p className="text-[13.5px] leading-[1.7] text-muted-foreground">
+                  {product.metafields.meaning}
+                </p>
+              </AccordionSection>
+            )}
+
             {/* 1. Perfect For */}
             {product.metafields.occasions?.length > 0 && (
               <AccordionSection icon={Gift} title={t('perfectFor')} defaultOpen>
@@ -585,8 +583,7 @@ export default function ProductPage({
             {/* 3. Ordering & Delivery */}
             <AccordionSection icon={Truck} title={t('orderingDelivery')}>
               <div className="space-y-2 text-xs leading-relaxed text-muted-foreground">
-                <p>{t('sameDayNote')}</p>
-                <p>{t('preorderAdvice')}</p>
+                <p>{t('deliveryLeadTimeNote')}</p>
                 <p>{t('substitutionNote')}</p>
               </div>
             </AccordionSection>
@@ -645,37 +642,15 @@ export default function ProductPage({
         </div>
       </section>
 
-      <Dialog open={zoomed} onOpenChange={setZoomed}>
-        <DialogContent className="inset-0 h-dvh max-h-dvh max-w-none translate-x-0 rounded-none border-none bg-studio md:top-0 md:max-h-dvh md:translate-y-0 md:rounded-none">
-          <DialogTitle className="sr-only">{product.title}</DialogTitle>
-          <div
-            className="relative h-full touch-pan-y"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-          >
-            <BouquetImage
-              images={images}
-              active={activeImage}
-              className="size-full cursor-zoom-out object-contain duration-300"
-              onClick={() => setZoomed(false)}
-            />
-            {images.length > 1 &&
-              [-1, 1].map((step) => (
-                <button
-                  key={step}
-                  aria-label={t(step < 0 ? 'prev' : 'next')}
-                  onClick={() => cycleAngle(step)}
-                  className={cn(
-                    'absolute top-1/2 grid size-11 place-items-center rounded-full bg-white/90',
-                    step < 0 ? 'left-4' : 'right-4',
-                  )}
-                >
-                  {step < 0 ? <ChevronLeft /> : <ChevronRight />}
-                </button>
-              ))}
-          </div>
-        </DialogContent>
-      </Dialog>
+      <PhotoLightbox
+        open={zoomed}
+        onOpenChange={setZoomed}
+        title={product.title}
+        images={images}
+        activeImage={activeImage}
+        angle={angle}
+        onCycleAngle={cycleAngle}
+      />
     </div>
   );
 }

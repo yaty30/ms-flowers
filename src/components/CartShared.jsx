@@ -350,6 +350,8 @@ export function ComplementaryGiftsAccordion({
       </button>
 
       <div
+        inert={!open || undefined}
+        aria-hidden={!open}
         className={cn(
           'grid transition-[grid-template-rows] duration-200 ease-out',
           open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
@@ -404,7 +406,7 @@ export function ComplementaryGiftsAccordion({
 export function DeliveryPreferencesAccordion({
   fulfillment,
   setFulfillment,
-  minDate,
+  lines = [],
   defaultOpen,
 }) {
   const { t, i18n } = useTranslation();
@@ -415,7 +417,25 @@ export function DeliveryPreferencesAccordion({
     defaultOpen !== undefined ? defaultOpen : !isComplete,
   );
 
-  const formattedDate = formatLocalizedDate(fulfillment.date, i18n.language);
+  const uniqueBouquetDates = Array.from(
+    new Set(
+      lines
+        .filter((l) => !String(l.product?.id || '').startsWith('addon-'))
+        .map(
+          (l) =>
+            l.attributes?.find((a) => a.key === 'Expected Delivery Date')
+              ?.value,
+        )
+        .filter(Boolean),
+    ),
+  );
+  const hasMultipleDates = uniqueBouquetDates.length > 1;
+  const formattedDate = hasMultipleDates
+    ? t('perBouquetDates')
+    : formatLocalizedDate(
+        uniqueBouquetDates[0] || fulfillment.date,
+        i18n.language,
+      );
 
   return (
     <div className="border-t border-border">
@@ -452,6 +472,8 @@ export function DeliveryPreferencesAccordion({
       </button>
 
       <div
+        inert={!open || undefined}
+        aria-hidden={!open}
         className={cn(
           'grid transition-[grid-template-rows] duration-200 ease-out',
           open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',

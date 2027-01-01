@@ -93,6 +93,25 @@ export function CartProvider({ children }) {
       }
       return next;
     });
+    // Keep all bouquet items aligned when the bag-level delivery date is updated
+    if (patch.date !== undefined) {
+      const validDate = clampDeliveryDate(patch.date);
+      setLines((prev) =>
+        prev.map((l) => {
+          if (String(l.product?.id || '').startsWith('addon-')) return l;
+          const rest = (l.attributes || []).filter(
+            (a) => a.key !== 'Expected Delivery Date',
+          );
+          return {
+            ...l,
+            attributes: [
+              { key: 'Expected Delivery Date', value: validDate },
+              ...rest,
+            ],
+          };
+        }),
+      );
+    }
   };
 
   const addLine = ({
@@ -209,8 +228,8 @@ export function CartProvider({ children }) {
 
   const updateLineDeliveryDate = (lineId, isoDate) => {
     const validDate = clampDeliveryDate(isoDate);
-    setLines((prev) =>
-      prev.map((l) => {
+    setLines((prev) => {
+      const updated = prev.map((l) => {
         if (l.id !== lineId) return l;
         const rest = (l.attributes || []).filter(
           (a) => a.key !== 'Expected Delivery Date',
@@ -222,8 +241,26 @@ export function CartProvider({ children }) {
             ...rest,
           ],
         };
-      }),
-    );
+      });
+
+      const bouquetDates = new Set(
+        updated
+          .filter((l) => !String(l.product?.id || '').startsWith('addon-'))
+          .map(
+            (l) =>
+              l.attributes?.find((a) => a.key === 'Expected Delivery Date')
+                ?.value,
+          )
+          .filter(Boolean),
+      );
+      if (bouquetDates.size === 1) {
+        setFulfillmentState((curr) => ({
+          ...curr,
+          date: [...bouquetDates][0],
+        }));
+      }
+      return updated;
+    });
   };
 
   const clearCart = () => setLines([]);

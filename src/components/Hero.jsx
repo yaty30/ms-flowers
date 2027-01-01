@@ -20,9 +20,9 @@ export default function Hero({
   if (!featuredProduct) return null;
 
   return (
-    <section id="top" className="border-b border-border py-10 md:py-14 lg:py-16">
+    <section id="top" className="border-b border-border py-7 md:py-10 lg:py-12">
       <div className="page-container">
-        <div className="grid grid-cols-1 items-center gap-8 md:gap-10 lg:grid-cols-[1fr_1.02fr] lg:gap-16">
+        <div className="grid grid-cols-1 items-center gap-7 md:gap-9 lg:grid-cols-[1fr_0.92fr] lg:gap-14">
           {/* Left Editorial Column */}
           <div>
             <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-terracotta">
@@ -71,7 +71,7 @@ export default function Hero({
               </div>
               <div>
                 <div className="font-serif text-2xl font-normal leading-none">
-                  360°
+                  {t('multiAngleStat')}
                 </div>
                 <div className="mt-1.5 text-[11px] tracking-[0.08em] uppercase text-muted-foreground">
                   {t('views')}
@@ -88,8 +88,8 @@ export default function Hero({
             </div>
           </div>
 
-          {/* Right Photography-Led Showcase (no heavy card container or shadow) */}
-          <div className="mx-auto w-full max-w-[520px] lg:max-w-none">
+          {/* Right Photography-Led Showcase (full 3:4 aspect ratio, no cropping) */}
+          <div className="mx-auto w-full max-w-[460px] lg:ml-auto lg:mr-0 lg:max-w-[440px] xl:max-w-[470px]">
             <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[10px] bg-studio">
               <button
                 type="button"

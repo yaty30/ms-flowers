@@ -103,7 +103,7 @@ export default function Footer() {
               </li>
               <li>{t('pickup')}</li>
               <li>{t('freshDaily')}</li>
-              <li className="text-[13px]">{t('preorderAdvice')}</li>
+              <li className="text-[13px]">{t('deliveryLeadTimeNote')}</li>
             </ul>
           </div>
 

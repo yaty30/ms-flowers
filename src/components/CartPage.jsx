@@ -191,7 +191,7 @@ export default function CartPage({ products }) {
               <DeliveryPreferencesAccordion
                 fulfillment={fulfillment}
                 setFulfillment={setFulfillment}
-                minDate={minDate}
+                lines={lines}
                 defaultOpen
               />
 

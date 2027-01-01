@@ -151,7 +151,7 @@ export default function CartDrawer({ products }) {
               <DeliveryPreferencesAccordion
                 fulfillment={fulfillment}
                 setFulfillment={setFulfillment}
-                minDate={minDate}
+                lines={lines}
               />
             </div>
           )}
