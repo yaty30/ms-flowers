@@ -1,0 +1,95 @@
+import { BOUQUETS } from '@/data/bouquets';
+
+/**
+ * Normalizes local studio bouquets into Shopify Storefront API-shaped Product models.
+ * When Shopify is connected later, the UI consumes the exact same shape without changes.
+ */
+export function getMockProducts() {
+  return BOUQUETS.map((b, idx) => {
+    const images = Object.entries(b.images).map(([angle, url]) => ({
+      id: `gid://shopify/MediaImage/${idx + 1}-${angle}`,
+      angle,
+      url,
+      altText: `${b.name} — ${angle} view`,
+    }));
+
+    const variants = [
+      {
+        id: `gid://shopify/ProductVariant/${b.id}-standard`,
+        title: 'Standard',
+        subtitle: 'As pictured',
+        availableForSale: true,
+        price: { amount: String(b.price), currencyCode: 'USD' },
+        selectedOptions: [{ name: 'Size', value: 'Standard' }],
+      },
+      {
+        id: `gid://shopify/ProductVariant/${b.id}-deluxe`,
+        title: 'Deluxe',
+        subtitle: '+35% fuller stems',
+        availableForSale: true,
+        price: { amount: String(b.deluxePrice), currencyCode: 'USD' },
+        selectedOptions: [{ name: 'Size', value: 'Deluxe' }],
+      },
+    ];
+
+    return {
+      id: `gid://shopify/Product/${b.id}`,
+      handle: b.id,
+      title: b.name,
+      subtitle: b.subtitle,
+      description: b.description,
+      availableForSale: true,
+      collection: b.collection || 'the-bouquets',
+      category: b.category,
+      occasionIds: b.occasionIds || [],
+      tags: b.tags,
+      featuredImage: images[0],
+      images,
+      variants,
+      priceRange: {
+        minVariantPrice: { amount: String(b.price), currencyCode: 'USD' },
+        maxVariantPrice: { amount: String(b.deluxePrice), currencyCode: 'USD' },
+      },
+      metafields: {
+        badge: b.badge,
+        palette: b.palette,
+        dimensions: b.dimensions,
+        wrapping: b.wrapping,
+        stems: b.stems,
+        meaning: b.meaning,
+        occasions: b.occasions,
+      },
+    };
+  });
+}
+
+// Match local arrangements by handle and leave external catalog data intact.
+export function localizeProduct(product, t) {
+  if (!BOUQUETS.some(item => item.id === product.handle) ||
+      product.id !== 'gid://shopify/Product/' + product.handle) return product;
+  const copy = t('products.' + product.handle, { returnObjects: true, defaultValue: '' });
+  if (!copy) return product;
+  const { title, subtitle, description, badge, wrapping, stems, meaning, occasions } = copy;
+  const images = product.images.map(image => ({
+    ...image,
+    altText: title + ' · ' + t(image.angle + 'View'),
+  }));
+  return {
+    ...product, title, subtitle, description, images, featuredImage: images[0],
+    variants: product.variants.map(variant => ({
+      ...variant,
+      title: t(variant.title === 'Standard' ? 'standard' : 'deluxe'),
+      subtitle: t(variant.title === 'Standard' ? 'pictured' : 'fuller'),
+    })),
+    metafields: {
+      ...product.metafields,
+      badge,
+      wrapping,
+      stems,
+      meaning: meaning || product.metafields.meaning,
+      occasions: occasions || product.metafields.occasions,
+      dimensions: product.metafields.dimensions.replace(/(\d+) cm W × (\d+) cm H/,
+        (_, width, height) => t('dimensions', { width, height })),
+    },
+  };
+}
