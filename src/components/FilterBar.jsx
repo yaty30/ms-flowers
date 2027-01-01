@@ -114,7 +114,7 @@ export default function FilterBar({
                 aria-pressed={active}
                 onClick={() => onOccasionChange(occ.id)}
                 className={cn(
-                  'h-8 shrink-0 rounded-full px-3 text-xs font-medium transition-colors cursor-pointer',
+                  'h-9 shrink-0 rounded-full px-3.5 text-xs font-medium transition-colors cursor-pointer',
                   active
                     ? 'bg-terracotta text-white'
                     : 'bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground',

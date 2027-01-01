@@ -163,7 +163,7 @@ export default function OrderTrackingPage({ products }) {
                 type="button"
                 onClick={() => handleQuickSelect(order.orderNumber)}
                 className={cn(
-                  'rounded-full border px-3 py-1 font-medium transition-colors cursor-pointer',
+                  'min-h-[36px] rounded-full border px-3.5 py-1.5 font-sans text-xs font-medium tracking-[0.04em] tabular-nums transition-colors cursor-pointer',
                   submittedQuery.toUpperCase() === order.orderNumber
                     ? 'border-botanical bg-botanical text-background'
                     : 'border-border bg-card text-foreground hover:border-foreground/30 hover:bg-secondary',
@@ -178,7 +178,7 @@ export default function OrderTrackingPage({ products }) {
                 type="button"
                 onClick={() => handleQuickSelect(order.orderNumber)}
                 className={cn(
-                  'rounded-full border px-3 py-1 font-medium transition-colors cursor-pointer',
+                  'min-h-[36px] rounded-full border px-3.5 py-1.5 font-sans text-xs font-medium tracking-[0.04em] tabular-nums transition-colors cursor-pointer',
                   submittedQuery.toUpperCase() === order.orderNumber
                     ? 'border-botanical bg-botanical text-background'
                     : 'border-border bg-card text-foreground hover:border-foreground/30 hover:bg-secondary',
@@ -215,7 +215,7 @@ export default function OrderTrackingPage({ products }) {
                   <span className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                     {t('tracking.orderNumberLabel')}
                   </span>
-                  <span className="font-serif text-[22px] font-medium tracking-[0.04em] text-foreground">
+                  <span className="font-sans text-[18px] font-semibold tracking-[0.06em] tabular-nums text-foreground md:text-[20px]">
                     {activeOrder.orderNumber}
                   </span>
                   {(activeOrder.isSample || activeOrder.isPreview) && (

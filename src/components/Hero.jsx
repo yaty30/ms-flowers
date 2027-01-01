@@ -29,9 +29,11 @@ export default function Hero({
               {t('handwrapped')}
             </p>
 
-            <h1 className="mb-4 font-serif text-[clamp(2.25rem,4.2vw,3.35rem)] font-normal leading-[1.1] tracking-[-0.01em] text-foreground">
+            <h1 className="mb-4 font-serif text-[clamp(2.1rem,4.2vw,3.35rem)] font-normal leading-[1.15] tracking-[-0.01em] text-foreground">
               {t('headline')}{' '}
-              <em className="italic font-light text-olive">{t('emphasis')}</em>
+              <em className="whitespace-nowrap italic font-light text-olive">
+                {t('emphasis')}
+              </em>
             </h1>
 
             <p className="mb-7 max-w-[440px] text-[14px] leading-relaxed text-muted-foreground">

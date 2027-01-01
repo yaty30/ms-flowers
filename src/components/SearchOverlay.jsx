@@ -166,7 +166,7 @@ export default function SearchOverlay({
                     <button
                       type="button"
                       onClick={() => setRecentSearches([])}
-                      className="text-[11px] font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline cursor-pointer"
+                      className="min-h-[32px] px-2 text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline cursor-pointer"
                     >
                       {t('searchClearRecent')}
                     </button>
@@ -175,23 +175,23 @@ export default function SearchOverlay({
                     {recentSearches.map((term) => (
                       <span
                         key={term}
-                        className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/60 pl-3 pr-1.5 py-1 text-xs text-foreground transition-colors hover:bg-secondary"
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-border bg-secondary/60 pl-3.5 pr-1.5 text-xs text-foreground transition-colors hover:bg-secondary"
                       >
                         <button
                           type="button"
                           onClick={() => handlePickChip(term)}
-                          className="inline-flex items-center gap-1.5 cursor-pointer"
+                          className="inline-flex min-h-[34px] items-center gap-1.5 cursor-pointer"
                         >
-                          <Clock className="h-3 w-3 text-muted-foreground" strokeWidth={1.6} />
+                          <Clock className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.6} />
                           <span>{term}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => removeRecent(term)}
                           aria-label={t('clear')}
-                          className="grid h-4 w-4 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-background hover:text-foreground cursor-pointer"
+                          className="grid h-6 w-6 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-background hover:text-foreground cursor-pointer"
                         >
-                          <X className="h-2.5 w-2.5" />
+                          <X className="h-3 w-3" />
                         </button>
                       </span>
                     ))}
@@ -210,7 +210,7 @@ export default function SearchOverlay({
                         key={term}
                         type="button"
                         onClick={() => handlePickChip(term)}
-                        className="rounded-full border border-border bg-card px-3.5 py-1.5 text-xs text-foreground transition-colors duration-150 hover:border-foreground/30 hover:bg-secondary cursor-pointer"
+                        className="min-h-[36px] rounded-full border border-border bg-card px-3.5 py-1.5 text-xs text-foreground transition-colors duration-150 hover:border-foreground/30 hover:bg-secondary cursor-pointer"
                       >
                         {term}
                       </button>

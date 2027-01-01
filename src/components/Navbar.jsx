@@ -75,7 +75,7 @@ export default function Navbar({
           to="/#top"
           className="group flex flex-col items-center text-center"
         >
-          <span className="whitespace-nowrap font-serif text-[1.45rem] font-medium uppercase tracking-[0.22em] text-foreground transition-colors duration-150 group-hover:text-terracotta sm:text-[1.65rem] leading-none">
+          <span className="whitespace-nowrap font-serif text-[1.25rem] font-medium uppercase tracking-[0.16em] text-foreground transition-colors duration-150 group-hover:text-terracotta sm:text-[1.65rem] sm:tracking-[0.22em] leading-none">
             MS Flowers
           </span>
         </Link>
