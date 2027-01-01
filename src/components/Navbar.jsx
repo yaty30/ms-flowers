@@ -56,6 +56,12 @@ export default function Navbar({
               {t('care')}
             </Link>
             <Link
+              to="/track-order"
+              className="text-[12px] font-medium tracking-[0.1em] uppercase text-muted-foreground transition-colors duration-150 hover:text-foreground"
+            >
+              {t('trackOrder')}
+            </Link>
+            <Link
               to="/#studio"
               className="text-[12px] font-medium tracking-[0.1em] uppercase text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
@@ -86,7 +92,7 @@ export default function Navbar({
             className="h-9 w-9 sm:h-10 sm:w-10"
             onClick={onOpenSearch}
             aria-label={t('search')}
-            title={t('search')}
+            title={`${t('search')} (⌘K)`}
           >
             <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
           </Button>
@@ -157,6 +163,13 @@ export default function Navbar({
               onClick={() => setMobileOpen(false)}
             >
               {t('flowerCare')}
+            </Link>
+            <Link
+              to="/track-order"
+              className="rounded-lg px-3 py-3 text-[12px] font-medium uppercase tracking-[0.12em] transition-colors hover:bg-secondary"
+              onClick={() => setMobileOpen(false)}
+            >
+              {t('trackOrder')}
             </Link>
             <Link
               to="/#studio"

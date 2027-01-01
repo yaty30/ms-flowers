@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCart, TIME_SLOTS } from '@/context/CartContext';
 import { ADD_ONS, localizeAddon } from '@/data/addons';
+import { savePreviewOrder } from '@/data/orders';
 import {
   formatMoney,
   isShopifyConfigured,
@@ -60,6 +61,7 @@ export default function CartDrawer({ products }) {
   } = useCart();
 
   const [previewing, setPreviewing] = useState(false);
+  const [previewOrderNumber, setPreviewOrderNumber] = useState('');
   const [checkingOut, setCheckingOut] = useState(false);
 
   const localizedAddons = useMemo(
@@ -102,6 +104,13 @@ export default function CartDrawer({ products }) {
       return;
     }
 
+    const created = savePreviewOrder({
+      lines,
+      cost,
+      fulfillment,
+      slotLabel: activeSlotLabel,
+    });
+    setPreviewOrderNumber(created.orderNumber);
     setPreviewing(true);
   };
 
@@ -173,6 +182,12 @@ export default function CartDrawer({ products }) {
                 </strong>
               </p>
               <div className="mt-3 rounded-xl bg-card/80 p-3 text-left text-xs text-muted-foreground">
+                {previewOrderNumber && (
+                  <div className="flex justify-between py-0.5">
+                    <span>{t('tracking.orderNumberLabel')}</span>
+                    <strong className="text-foreground">{previewOrderNumber}</strong>
+                  </div>
+                )}
                 <div className="flex justify-between py-0.5">
                   <span>{t('fulfillmentLabel')}</span>
                   <strong className="text-foreground">
@@ -193,9 +208,23 @@ export default function CartDrawer({ products }) {
               <p className="mt-3 text-xs text-muted-foreground">
                 {t('disclaimer')}
               </p>
-              <Button className="mt-5" onClick={() => setPreviewing(false)}>
-                {t('backBag')}
-              </Button>
+              <div className="mt-5 flex flex-col gap-2">
+                {previewOrderNumber && (
+                  <Button
+                    onClick={() => {
+                      closeCart();
+                      navigate(
+                        `/track-order?order=${encodeURIComponent(previewOrderNumber)}`,
+                      );
+                    }}
+                  >
+                    {t('tracking.trackPreviewButton')}
+                  </Button>
+                )}
+                <Button variant="outline" onClick={() => setPreviewing(false)}>
+                  {t('backBag')}
+                </Button>
+              </div>
             </div>
           ) : lines.length === 0 ? (
             <div className="mt-6 rounded-2xl border border-dashed border-border bg-background px-5 py-12 text-center">

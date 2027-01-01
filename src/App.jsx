@@ -10,6 +10,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Flower2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { localizeProduct } from './lib/commerce/mockAdapter';
+import { searchProducts } from '@/lib/search';
 import { getPopulatedCollections } from '@/data/bouquets';
 import { getInitialProducts, getProducts, isShopifyConfigured } from '@/lib/commerce';
 import { useCart } from '@/context/CartContext';
@@ -24,6 +25,7 @@ import CareGuide from '@/components/CareGuide';
 import UnboxingExperience from '@/components/UnboxingExperience';
 import ServiceTrustStrip from '@/components/ServiceTrustStrip';
 import SearchOverlay from '@/components/SearchOverlay';
+import OrderTrackingPage from '@/components/OrderTrackingPage';
 import Footer from '@/components/Footer';
 
 export default function App() {
@@ -54,6 +56,7 @@ export default function App() {
     }
   });
   const route = useMatch('/products/:handle');
+  const isTrackRoute = Boolean(useMatch('/track-order'));
   const location = useLocation();
   const isHome = location.pathname === '/' || location.pathname === '/index.html';
   const navigate = useNavigate();
@@ -119,12 +122,34 @@ export default function App() {
   useEffect(() => {
     document.title = selectedProduct
       ? `${selectedProduct.title} — MS Flowers`
-      : `MS Flowers — ${t('studio')}`;
-  }, [selectedProduct, t]);
+      : isTrackRoute
+        ? `${t('trackOrder')} — MS Flowers`
+        : `MS Flowers — ${t('studio')}`;
+  }, [selectedProduct, isTrackRoute, t]);
 
   useEffect(() => {
     setPreview(null);
   }, [activeCategory, activeOccasion, searchQuery, sortBy, showWishlistOnly]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const handleApplyOverlaySearch = (term) => {
+    setActiveCollection('all');
+    setActiveCategory('all');
+    setActiveOccasion('all');
+    setShowWishlistOnly(false);
+    setSearchQuery(term);
+    navigate('/#collection');
+  };
 
   const { addLine } = useCart();
 
@@ -154,8 +179,10 @@ export default function App() {
   };
 
   const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    let list = products.filter((p) => {
+    const searched = searchQuery.trim()
+      ? searchProducts(products, searchQuery)
+      : products;
+    let list = searched.filter((p) => {
       if (showWishlistOnly && !savedIds.includes(p.id)) return false;
       if (
         activeCollection !== 'all' &&
@@ -169,14 +196,7 @@ export default function App() {
         !p.occasionIds?.includes(activeOccasion)
       )
         return false;
-      if (!q) return true;
-      return (
-        p.title.toLowerCase().includes(q) ||
-        p.subtitle.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q) ||
-        p.metafields.wrapping?.toLowerCase().includes(q) ||
-        p.metafields.stems.some((s) => s.toLowerCase().includes(q))
-      );
+      return true;
     });
 
     if (sortBy === 'price-asc') {
@@ -262,6 +282,8 @@ export default function App() {
             </div>
           )}
         </main>
+      ) : isTrackRoute ? (
+        <OrderTrackingPage products={products} />
       ) : !isHome ? (
         <main className="page-container py-24 text-center">
           <Flower2 className="mx-auto h-10 w-10 text-muted-foreground" />
@@ -416,6 +438,7 @@ export default function App() {
         open={searchOpen}
         onOpenChange={setSearchOpen}
         products={products}
+        onApplySearch={handleApplyOverlaySearch}
       />
     </>
   );
