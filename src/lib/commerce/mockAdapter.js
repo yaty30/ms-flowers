@@ -1,4 +1,5 @@
 import { BOUQUETS } from '@/data/bouquets';
+import { STORE_CONFIG } from '@/config/store';
 import { assetUrl } from '@/lib/utils';
 
 /**
@@ -6,6 +7,7 @@ import { assetUrl } from '@/lib/utils';
  * When Shopify is connected later, the UI consumes the exact same shape without changes.
  */
 export function getMockProducts() {
+  const currencyCode = STORE_CONFIG.defaultCurrency;
   return BOUQUETS.map((b, idx) => {
     const images = Object.entries(b.images).map(([angle, url]) => ({
       id: `gid://shopify/MediaImage/${idx + 1}-${angle}`,
@@ -20,7 +22,7 @@ export function getMockProducts() {
         title: 'Standard',
         subtitle: 'As pictured',
         availableForSale: true,
-        price: { amount: String(b.price), currencyCode: 'USD' },
+        price: { amount: String(b.price), currencyCode },
         selectedOptions: [{ name: 'Size', value: 'Standard' }],
       },
       {
@@ -28,7 +30,7 @@ export function getMockProducts() {
         title: 'Deluxe',
         subtitle: '+35% fuller stems',
         availableForSale: true,
-        price: { amount: String(b.deluxePrice), currencyCode: 'USD' },
+        price: { amount: String(b.deluxePrice), currencyCode },
         selectedOptions: [{ name: 'Size', value: 'Deluxe' }],
       },
     ];
@@ -48,8 +50,8 @@ export function getMockProducts() {
       images,
       variants,
       priceRange: {
-        minVariantPrice: { amount: String(b.price), currencyCode: 'USD' },
-        maxVariantPrice: { amount: String(b.deluxePrice), currencyCode: 'USD' },
+        minVariantPrice: { amount: String(b.price), currencyCode },
+        maxVariantPrice: { amount: String(b.deluxePrice), currencyCode },
       },
       metafields: {
         badge: b.badge,

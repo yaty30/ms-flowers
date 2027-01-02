@@ -1,3 +1,7 @@
+import { STORE_CONFIG } from '@/config/store';
+
+const CURRENCY = STORE_CONFIG.defaultCurrency;
+
 export const ADD_ONS = [
   {
     id: 'gid://shopify/Product/addon-fluted-vase',
@@ -6,13 +10,13 @@ export const ADD_ONS = [
     title: 'Fluted Glass Vase',
     subtitle: 'Hand-blown clear ribbed cylinder (22 cm)',
     icon: 'vase',
-    price: 18,
+    price: 140,
     variants: [
       {
         id: 'gid://shopify/ProductVariant/addon-fluted-vase-default',
         title: 'Add-on',
         availableForSale: true,
-        price: { amount: '18', currencyCode: 'USD' },
+        price: { amount: '140', currencyCode: CURRENCY },
       },
     ],
   },
@@ -23,13 +27,13 @@ export const ADD_ONS = [
     title: 'Wax-Seal Linen Card',
     subtitle: 'Cotton cardstock with hand-stamped botanical seal',
     icon: 'card',
-    price: 6,
+    price: 48,
     variants: [
       {
         id: 'gid://shopify/ProductVariant/addon-wax-card-default',
         title: 'Add-on',
         availableForSale: true,
-        price: { amount: '6', currencyCode: 'USD' },
+        price: { amount: '48', currencyCode: CURRENCY },
       },
     ],
   },
@@ -40,13 +44,13 @@ export const ADD_ONS = [
     title: 'White Tea & Fig Candle',
     subtitle: 'Small-batch 180 g botanical soy candle',
     icon: 'candle',
-    price: 24,
+    price: 188,
     variants: [
       {
         id: 'gid://shopify/ProductVariant/addon-botanical-candle-default',
         title: 'Add-on',
         availableForSale: true,
-        price: { amount: '24', currencyCode: 'USD' },
+        price: { amount: '188', currencyCode: CURRENCY },
       },
     ],
   },
