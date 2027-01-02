@@ -22,6 +22,10 @@ export default function ProductCard({
   const currentImage =
     images.find((img) => img.angle === activeAngle) || product.featuredImage;
 
+  const isGalerieBadge =
+    product.collection === 'la-collection-galerie' ||
+    product.metafields?.badge === 'La Collection Galerie';
+
   return (
     <article className="group flex flex-col">
       {/* Photography sits directly on page background (#F8F5F0), 3:4, subtle 10px radius */}
@@ -32,15 +36,27 @@ export default function ProductCard({
               images={images}
               active={currentImage}
               loading="lazy"
-              className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+              className="h-full w-full object-contain object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
             />
           )}
         </Link>
 
         {/* Restrained top controls */}
-        <div className="pointer-events-none absolute inset-x-2 top-2 flex items-center justify-between sm:inset-x-3 sm:top-3">
-          <Badge variant="glass" className="max-w-[70%] truncate text-[9.5px] sm:max-w-none sm:text-[10px]">
-            {product.metafields.badge}
+        <div className="pointer-events-none absolute inset-x-2 top-2 flex items-center justify-between gap-2 sm:inset-x-3 sm:top-3">
+          <Badge
+            variant="glass"
+            className="max-w-[calc(100%-48px)] truncate text-[10px] leading-tight"
+          >
+            {isGalerieBadge ? (
+              <>
+                <span className="sm:hidden">{t('galerieBadgeShort')}</span>
+                <span className="hidden sm:inline">
+                  {product.metafields.badge}
+                </span>
+              </>
+            ) : (
+              product.metafields.badge
+            )}
           </Badge>
 
           <button
@@ -51,20 +67,20 @@ export default function ProductCard({
             }}
             aria-label={isSaved ? t('unsave') : t('save')}
             className={cn(
-              'pointer-events-auto grid h-8 w-8 place-items-center rounded-full bg-background/85 text-muted-foreground backdrop-blur-md transition-colors duration-150 hover:text-foreground sm:h-9 sm:w-9 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'pointer-events-auto grid h-10 w-10 shrink-0 place-items-center rounded-full bg-background/85 text-muted-foreground backdrop-blur-md transition-colors duration-150 hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               isSaved && 'text-terracotta',
             )}
           >
             <Heart
-              className="h-[15px] w-[15px] sm:h-[16px] sm:w-[16px]"
+              className="h-[16px] w-[16px]"
               strokeWidth={1.6}
               fill={isSaved ? 'currentColor' : 'none'}
             />
           </button>
         </div>
 
-        {/* Minimal warm-ivory angle selector (shown from sm+ so 2-col mobile photography stays unobstructed) */}
-        {images.length > 1 && (
+        {/* Minimal warm-ivory angle selector (shown from sm+ when handler provided) */}
+        {images.length > 1 && onAngleChange && (
           <div
             className="absolute inset-x-3 bottom-3 hidden justify-center sm:flex"
             onClick={(e) => e.stopPropagation()}
@@ -101,9 +117,9 @@ export default function ProductCard({
           ))}
         </div>
 
-        {/* 2. Product name & price */}
-        <div className="mb-1 flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-          <h3 className="line-clamp-2 font-serif text-[16px] font-normal leading-snug text-foreground sm:text-[23px]">
+        {/* 2. Product name & price consistently stacked and aligned across sibling cards */}
+        <div className="mb-1.5 flex flex-col gap-1">
+          <h3 className="line-clamp-2 min-h-[2.6em] font-serif text-[16px] font-normal leading-[1.3] text-foreground sm:min-h-[2.5em] sm:text-[21px]">
             <Link
               to={url}
               className="transition-colors duration-150 hover:text-terracotta"
@@ -111,7 +127,7 @@ export default function ProductCard({
               {product.title}
             </Link>
           </h3>
-          <span className="shrink-0 font-sans text-[13px] font-medium tabular-nums text-foreground sm:text-[15px]">
+          <span className="font-sans text-[14px] font-medium tabular-nums text-foreground sm:text-[15px]">
             {formatMoney(product.priceRange.minVariantPrice)}
           </span>
         </div>
