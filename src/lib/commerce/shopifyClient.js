@@ -9,12 +9,14 @@ const TOKEN = import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN;
 const API_VERSION = import.meta.env.VITE_SHOPIFY_API_VERSION || '2025-01';
 
 export const isShopifyConfigured = Boolean(
-  DOMAIN && TOKEN && !DOMAIN.includes('your-store')
+  DOMAIN && TOKEN && !DOMAIN.includes('your-store'),
 );
 
 export async function shopifyFetch(query, variables = {}) {
   if (!isShopifyConfigured) {
-    throw new Error('Shopify Storefront API environment variables are not configured.');
+    throw new Error(
+      'Shopify Storefront API environment variables are not configured.',
+    );
   }
 
   const endpoint = `https://${DOMAIN}/api/${API_VERSION}/graphql.json`;
@@ -40,8 +42,12 @@ export async function shopifyFetch(query, variables = {}) {
 }
 
 export const PRODUCTS_QUERY = /* GraphQL */ `
-  query GetBouquets($first: Int = 24) {
-    products(first: $first) {
+  query GetBouquets($first: Int = 24, $after: String) {
+    products(first: $first, after: $after) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
       nodes {
         id
         handle
@@ -87,19 +93,44 @@ export const PRODUCTS_QUERY = /* GraphQL */ `
         wrapping: metafield(namespace: "ms_flowers", key: "wrapping") { value }
         stems: metafield(namespace: "ms_flowers", key: "stems") { value }
         palette: metafield(namespace: "ms_flowers", key: "palette") { value }
+        collection: metafield(namespace: "ms_flowers", key: "collection") { value }
       }
     }
   }
 `;
 
 export const CART_CREATE_MUTATION = /* GraphQL */ `
-  mutation CartCreate($lines: [CartLineInput!], $attributes: [AttributeInput!]) {
-    cartCreate(input: { lines: $lines, attributes: $attributes }) {
+  mutation CartCreate(
+    $lines: [CartLineInput!]
+    $attributes: [AttributeInput!]
+    $discountCodes: [String!]
+  ) {
+    cartCreate(
+      input: {
+        lines: $lines
+        attributes: $attributes
+        discountCodes: $discountCodes
+      }
+    ) {
       cart {
         id
         checkoutUrl
+        discountCodes {
+          code
+          applicable
+        }
+        discountAllocations {
+          discountedAmount {
+            amount
+            currencyCode
+          }
+        }
         cost {
           subtotalAmount {
+            amount
+            currencyCode
+          }
+          totalAmount {
             amount
             currencyCode
           }
@@ -132,8 +163,19 @@ function inferAngle(altText = '', index = 0) {
 }
 
 export async function fetchShopifyProducts() {
-  const data = await shopifyFetch(PRODUCTS_QUERY, { first: 24 });
-  return data.products.nodes.map((node) => {
+  const allNodes = [];
+  let hasNextPage = true;
+  let after = null;
+
+  while (hasNextPage) {
+    const data = await shopifyFetch(PRODUCTS_QUERY, { first: 24, after });
+    const connection = data.products;
+    allNodes.push(...(connection?.nodes || []));
+    hasNextPage = Boolean(connection?.pageInfo?.hasNextPage);
+    after = connection?.pageInfo?.endCursor || null;
+  }
+
+  return allNodes.map((node) => {
     const images = node.images.nodes.map((img, i) => ({
       id: img.id,
       url: img.url,
@@ -148,9 +190,11 @@ export async function fetchShopifyProducts() {
       subtitle: node.subtitle?.value || node.tags?.[0] || 'Seasonal Arrangement',
       description: node.description,
       availableForSale: node.availableForSale,
-      category: node.tags?.find((t) =>
-        ['pastel-blues', 'blush-peach', 'statement', 'hand-tied'].includes(t)
-      ) || 'all',
+      collection: node.collection?.value || 'the-bouquets',
+      category:
+        node.tags?.find((t) =>
+          ['pastel-blues', 'blush-peach', 'statement', 'hand-tied'].includes(t),
+        ) || 'all',
       tags: node.tags || [],
       featuredImage: images[0],
       images,
@@ -167,15 +211,30 @@ export async function fetchShopifyProducts() {
   });
 }
 
-export async function createShopifyCheckout(lines, attributes = []) {
+export async function createShopifyCheckout(
+  lines,
+  attributes = [],
+  discountCodes = [],
+) {
   const shopifyLines = lines.map((line) => ({
     merchandiseId: line.merchandiseId,
     quantity: line.quantity,
     attributes: line.attributes || [],
   }));
+  const cleanDiscountCodes = Array.isArray(discountCodes)
+    ? discountCodes.map((c) => String(c || '').trim()).filter(Boolean)
+    : [];
+
   const data = await shopifyFetch(CART_CREATE_MUTATION, {
     lines: shopifyLines,
     attributes,
+    discountCodes: cleanDiscountCodes,
   });
+
+  const userErrors = data?.cartCreate?.userErrors || [];
+  if (userErrors.length > 0) {
+    throw new Error(userErrors.map((e) => e.message).join(', '));
+  }
+
   return data.cartCreate.cart;
 }
