@@ -1,9 +1,46 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { markNewsletterSubscribed } from '@/hooks/useWelcomeGift';
+import { cn } from '@/lib/utils';
+
+function MobileFooterSection({ title, children }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="border-t border-border">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex min-h-[48px] w-full items-center justify-between py-3 text-left text-[12px] font-medium uppercase tracking-[0.14em] text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span>{title}</span>
+        <ChevronDown
+          className={cn(
+            'h-4 w-4 text-muted-foreground transition-transform duration-200',
+            open && 'rotate-180',
+          )}
+          strokeWidth={1.5}
+        />
+      </button>
+      <div
+        inert={!open || undefined}
+        aria-hidden={!open}
+        className={cn(
+          'grid transition-[grid-template-rows] duration-200 ease-out',
+          open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+        )}
+      >
+        <div className="overflow-hidden">
+          <div className="pb-4 pt-1">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Footer() {
   const { t } = useTranslation();
@@ -23,13 +60,118 @@ export default function Footer() {
     toast.success(t('newsletterSuccess'));
   };
 
+  const newsletterForm = subscribed ? (
+    <div className="inline-flex items-center gap-2 text-[14px] font-medium text-botanical">
+      <Check className="h-4 w-4" strokeWidth={1.6} /> {t('newsletterSubscribed')}
+    </div>
+  ) : (
+    <form
+      onSubmit={handleSubscribe}
+      className="flex items-center gap-2 border-b border-foreground/35 pb-2 focus-within:border-botanical"
+    >
+      <input
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder={t('newsletterPlaceholder')}
+        aria-label={t('newsletterPlaceholder')}
+        className="w-full min-w-0 bg-transparent py-1 text-[16px] text-foreground placeholder:text-muted-foreground focus:outline-none md:text-[14px]"
+      />
+      <button
+        type="submit"
+        className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-foreground transition-colors duration-150 hover:text-terracotta cursor-pointer"
+      >
+        {t('newsletterSubmit')} <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+      </button>
+    </form>
+  );
+
   return (
     <footer
       id="studio"
-      className="scroll-mt-[72px] border-t border-border bg-secondary pt-12 pb-10 text-muted-foreground md:pt-16 lg:pt-20"
+      className="scroll-mt-[72px] border-t border-border bg-secondary pt-10 pb-[calc(2.5rem+env(safe-area-inset-bottom))] text-muted-foreground md:pt-16 md:pb-10 lg:pt-20"
     >
       <div className="page-container">
-        <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.8fr_1fr_1.15fr] lg:gap-10">
+        {/* Mobile Compact Footer: Branding + Order Tracking + Newsletter + Collapsible Accordions */}
+        <div className="md:hidden">
+          <div className="pb-6">
+            <Link
+              to="/#top"
+              className="inline-block font-serif text-[21px] font-medium uppercase tracking-[0.2em] text-foreground transition-colors duration-150 hover:text-terracotta"
+            >
+              MS Flowers
+            </Link>
+            <p className="mt-2.5 max-w-[300px] font-serif text-[17px] leading-[1.55] text-foreground">
+              {t('footerStatement')}
+            </p>
+            <div className="mt-4">
+              <Link
+                to="/track-order"
+                className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium text-foreground underline decoration-foreground/35 underline-offset-4 transition-colors hover:text-terracotta"
+              >
+                <span>{t('trackOrder')}</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+              </Link>
+            </div>
+          </div>
+
+          <MobileFooterSection title={t('collection')}>
+            <ul className="space-y-2.5 text-[14px]">
+              <li>
+                <Link
+                  to="/#collection"
+                  className="inline-flex min-h-[36px] items-center text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {t('all')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/#collection"
+                  className="inline-flex min-h-[36px] items-center text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {t('la-collection-galerie')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/#unboxing"
+                  className="inline-flex min-h-[36px] items-center text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {t('unboxingEyebrow')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/#care-guide"
+                  className="inline-flex min-h-[36px] items-center text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {t('care')}
+                </Link>
+              </li>
+            </ul>
+          </MobileFooterSection>
+
+          <MobileFooterSection title={t('footerServiceTitle')}>
+            <ul className="space-y-2 text-[13.5px] leading-[1.65] text-muted-foreground">
+              <li>{t('pickup')}</li>
+              <li>{t('deliveryLeadTimeNote')}</li>
+            </ul>
+          </MobileFooterSection>
+
+          <div className="border-t border-border py-6">
+            <div className="mb-2 text-[12px] font-medium uppercase tracking-[0.14em] text-foreground">
+              {t('newsletterTitle')}
+            </div>
+            <p className="mb-3.5 text-[13.5px] leading-[1.65] text-muted-foreground">
+              {t('newsletterHint')}
+            </p>
+            {newsletterForm}
+          </div>
+        </div>
+
+        {/* Desktop Multi-Column Footer (preserved) */}
+        <div className="hidden grid-cols-2 gap-10 pb-12 md:grid lg:grid-cols-[1.35fr_0.8fr_1fr_1.15fr]">
           {/* Column 1: Wordmark & Brand Statement */}
           <div>
             <Link
@@ -102,7 +244,6 @@ export default function Footer() {
                 </Link>
               </li>
               <li>{t('pickup')}</li>
-              <li>{t('freshDaily')}</li>
               <li className="text-[13px]">{t('deliveryLeadTimeNote')}</li>
             </ul>
           </div>
@@ -115,31 +256,7 @@ export default function Footer() {
             <p className="mb-4 text-[14px] leading-[1.7] text-muted-foreground">
               {t('newsletterHint')}
             </p>
-            {subscribed ? (
-              <div className="inline-flex items-center gap-2 text-[14px] font-medium text-botanical">
-                <Check className="h-4 w-4" /> {t('newsletterSubscribed')}
-              </div>
-            ) : (
-              <form
-                onSubmit={handleSubscribe}
-                className="flex items-center gap-2 border-b border-foreground/35 pb-2 focus-within:border-botanical"
-              >
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t('newsletterPlaceholder')}
-                  aria-label={t('newsletterPlaceholder')}
-                  className="w-full min-w-0 bg-transparent py-1 text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-foreground transition-colors duration-150 hover:text-terracotta cursor-pointer"
-                >
-                  {t('newsletterSubmit')} <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </form>
-            )}
+            {newsletterForm}
           </div>
         </div>
 
