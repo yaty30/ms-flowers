@@ -3,8 +3,10 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { toast } from 'sonner';
 import { STORE_CONFIG } from '@/config/store';
 import { isShopifyConfigured } from '@/lib/commerce/shopifyClient';
+import { evaluateAppliedDiscount } from '@/lib/commerce/couponService';
 import {
   clampDeliveryDate,
+  findNextAvailableDeliveryDate,
   getDeliveryDateRange,
   isDeliveryDateValid,
 } from '@/lib/deliveryDates';
@@ -47,10 +49,11 @@ export function CartProvider({ children }) {
   const [lines, setLines] = useState(loadInitialCartLines);
   const [fulfillment, setFulfillmentState] = useState(() => {
     const saved = readStorage(FULFILLMENT_STORAGE_KEY, null);
-    const { minIso } = getDeliveryDateRange();
+    const method = saved?.method === 'pickup' ? 'pickup' : 'delivery';
+    const defaultDate = findNextAvailableDeliveryDate(null, method);
     return {
-      method: saved?.method === 'pickup' ? 'pickup' : 'delivery',
-      date: isDeliveryDateValid(saved?.date) ? saved.date : minIso,
+      method,
+      date: isDeliveryDateValid(saved?.date) ? saved.date : defaultDate,
       timeSlot: saved?.timeSlot || TIME_SLOTS[0].id,
     };
   });
@@ -119,6 +122,11 @@ export function CartProvider({ children }) {
     cardFrom = '',
     expectedDate,
   }) => {
+    if (product?.availableForSale === false || variant?.availableForSale === false) {
+      toast.error(i18n.t('states.cannotAddUnavailable'));
+      return;
+    }
+
     const cleanNote = giftNote.trim();
     const cleanTo = cardTo.trim();
     const cleanFrom = cardFrom.trim();
@@ -241,17 +249,11 @@ export function CartProvider({ children }) {
       (sum, l) => sum + Number(l.variant.price.amount) * l.quantity,
       0,
     );
-    const meetsMinimum =
-      !appliedDiscount?.minimumOrderAmount ||
-      subtotalAmount >= Number(appliedDiscount.minimumOrderAmount);
-    const discountAmount =
-      appliedDiscount && meetsMinimum && subtotalAmount > 0
-        ? Math.round(
-            subtotalAmount *
-              (Number(appliedDiscount.discountPercent || 0) / 100) *
-              100,
-          ) / 100
-        : 0;
+    const discountStatus = evaluateAppliedDiscount(appliedDiscount, {
+      lines,
+      subtotal: subtotalAmount,
+    });
+    const discountAmount = discountStatus.discountAmount;
     const totalAmount = Math.max(
       0,
       Math.round((subtotalAmount - discountAmount) * 100) / 100,
@@ -269,6 +271,7 @@ export function CartProvider({ children }) {
         totalAmount: { amount: String(totalAmount), currencyCode },
       },
       appliedDiscount,
+      discountStatus,
       applyDiscount,
       removeDiscount,
       fulfillment,
