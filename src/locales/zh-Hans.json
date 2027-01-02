@@ -94,6 +94,7 @@
   "save": "收藏花束",
   "angles": "查看「{{name}}」的不同角度",
   "palette": "配色",
+  "fromPrice": "{{price}} 起",
   "add": "加入购物袋",
   "inspect": "查看「{{name}}」",
   "details": "查看详情与角度",

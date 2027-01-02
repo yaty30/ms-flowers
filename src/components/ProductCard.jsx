@@ -1,38 +1,68 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import BouquetImage from './BouquetImage';
-import React from 'react';
-import { Heart, ShoppingBag } from 'lucide-react';
+import React, { useState } from 'react';
+import { Heart } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatMoney } from '@/lib/commerce';
 import { getProductAvailability } from '@/lib/availability';
 import { cn } from '@/lib/utils';
 
+const NOTABLE_BADGE_HANDLES = new Set([
+  'florists-choice',
+  'blush-and-sky',
+  'frost-and-eucalyptus',
+  'starry-sun',
+]);
+
 export default function ProductCard({
   product,
   isSaved,
   onToggleSave,
-  onQuickAdd,
   activeAngle = product.images?.[0]?.angle || 'front',
   onAngleChange,
 }) {
   const { t } = useTranslation();
+  const [hovered, setHovered] = useState(false);
+  const [manualAnglePicked, setManualAnglePicked] = useState(false);
   const url = '/products/' + encodeURIComponent(product.handle);
   const images = product.images || [];
+  const secondaryImage =
+    images.find((img) => img.angle === 'model') || images[1] || null;
+  const displayAngle =
+    hovered && !manualAnglePicked && secondaryImage
+      ? secondaryImage.angle
+      : activeAngle;
   const currentImage =
-    images.find((img) => img.angle === activeAngle) || product.featuredImage;
+    images.find((img) => img.angle === displayAngle) || product.featuredImage;
 
-  const isGalerieBadge =
-    product.collection === 'la-collection-galerie' ||
-    product.metafields?.badge === 'La Collection Galerie';
   const availability = getProductAvailability(product);
   const isUnavailable = availability !== 'available';
+  const showNotableBadge =
+    !isUnavailable &&
+    Boolean(product.metafields?.badge) &&
+    NOTABLE_BADGE_HANDLES.has(product.handle);
+
+  const minPrice = Number(product.priceRange?.minVariantPrice?.amount ?? 0);
+  const maxPrice = Number(product.priceRange?.maxVariantPrice?.amount ?? minPrice);
+  const formattedMin = formatMoney(product.priceRange.minVariantPrice);
+  const priceText =
+    maxPrice > minPrice ? t('fromPrice', { price: formattedMin }) : formattedMin;
 
   return (
     <article className="group flex flex-col">
       {/* Photography sits directly on page background (#F8F5F0), 3:4, subtle 10px radius */}
-      <div className="relative aspect-[3/4] overflow-hidden rounded-[10px] bg-studio">
+      <div
+        className="relative aspect-[3/4] overflow-hidden rounded-[10px] bg-studio"
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') setHovered(true);
+        }}
+        onPointerLeave={() => {
+          setHovered(false);
+          setManualAnglePicked(false);
+        }}
+      >
         <Link to={url} className="absolute inset-0" aria-label={product.title}>
           {currentImage && (
             <BouquetImage
@@ -40,14 +70,19 @@ export default function ProductCard({
               active={currentImage}
               loading="lazy"
               className={cn(
-                'h-full w-full object-contain object-center transition-transform duration-300 ease-out',
-                isUnavailable ? 'opacity-70 grayscale-[18%]' : 'group-hover:scale-[1.03]',
+                'h-full w-full object-contain object-center ease-out',
+                secondaryImage
+                  ? 'transition-opacity duration-150'
+                  : 'transition-transform duration-200',
+                isUnavailable
+                  ? 'opacity-70 grayscale-[18%]'
+                  : !secondaryImage && 'group-hover:scale-[1.02]',
               )}
             />
           )}
         </Link>
 
-        {/* Restrained top controls */}
+        {/* Restrained top controls — selective badges so photography stays calm */}
         <div className="pointer-events-none absolute inset-x-2 top-2 flex items-center justify-between gap-2 sm:inset-x-3 sm:top-3">
           {isUnavailable ? (
             <Badge
@@ -58,22 +93,15 @@ export default function ProductCard({
                 ? t('states.temporarilyUnavailable')
                 : t('states.soldOut')}
             </Badge>
-          ) : (
+          ) : showNotableBadge ? (
             <Badge
               variant="glass"
               className="max-w-[calc(100%-48px)] truncate text-[10px] leading-tight"
             >
-              {isGalerieBadge ? (
-                <>
-                  <span className="sm:hidden">{t('galerieBadgeShort')}</span>
-                  <span className="hidden sm:inline">
-                    {product.metafields.badge}
-                  </span>
-                </>
-              ) : (
-                product.metafields.badge
-              )}
+              {product.metafields.badge}
             </Badge>
+          ) : (
+            <span />
           )}
 
           <button
@@ -96,10 +124,15 @@ export default function ProductCard({
           </button>
         </div>
 
-        {/* Minimal warm-ivory angle or colour-palette selector (shown from sm+ when handler provided) */}
+        {/* Minimal warm-ivory angle (hover-revealed) or colour-palette selector */}
         {images.length > 1 && onAngleChange && (
           <div
-            className="absolute inset-x-3 bottom-3 hidden justify-center sm:flex"
+            className={cn(
+              'absolute inset-x-3 bottom-3 hidden justify-center transition-all duration-200 sm:flex',
+              product.paletteOptions?.length > 0
+                ? 'opacity-90 group-hover:opacity-100'
+                : 'translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100',
+            )}
             onClick={(e) => e.stopPropagation()}
           >
             {product.paletteOptions?.length > 0 ? (
@@ -109,7 +142,7 @@ export default function ProductCard({
                 className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/88 px-2.5 py-1.5 backdrop-blur-md"
               >
                 {product.paletteOptions.map((opt) => {
-                  const active = activeAngle === opt.imageAngle;
+                  const active = displayAngle === opt.imageAngle;
                   return (
                     <button
                       key={opt.id}
@@ -118,7 +151,10 @@ export default function ProductCard({
                       aria-checked={active}
                       aria-label={opt.label}
                       title={opt.label}
-                      onClick={() => onAngleChange(opt.imageAngle)}
+                      onClick={() => {
+                        setManualAnglePicked(true);
+                        onAngleChange(opt.imageAngle);
+                      }}
                       className={cn(
                         'h-4 w-4 rounded-full border transition-transform duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         active
@@ -131,7 +167,13 @@ export default function ProductCard({
                 })}
               </div>
             ) : (
-              <Tabs value={activeAngle} onValueChange={onAngleChange}>
+              <Tabs
+                value={displayAngle}
+                onValueChange={(nextAngle) => {
+                  setManualAnglePicked(true);
+                  onAngleChange(nextAngle);
+                }}
+              >
                 <TabsList
                   style={{ '--angle': images.indexOf(currentImage) }}
                   aria-label={t('angles', { name: product.title })}
@@ -148,7 +190,7 @@ export default function ProductCard({
         )}
       </div>
 
-      {/* Clear editorial hierarchy below photograph */}
+      {/* Quiet gallery hierarchy below photograph */}
       <div className="flex flex-1 flex-col pt-2.5 sm:pt-3.5">
         {/* 1. Colour palette swatches (desktop/tablet) */}
         <div
@@ -164,47 +206,25 @@ export default function ProductCard({
           ))}
         </div>
 
-        {/* 2. Product name & price consistently stacked and aligned across sibling cards */}
-        <div className="mb-1.5 flex flex-col gap-1">
-          <h3 className="line-clamp-2 min-h-[2.6em] font-serif text-[16px] font-normal leading-[1.3] text-foreground sm:min-h-[2.5em] sm:text-[21px]">
-            <Link
-              to={url}
-              className="transition-colors duration-150 hover:text-terracotta"
-            >
-              {product.title}
-            </Link>
-          </h3>
-          <span className="font-sans text-[14px] font-medium tabular-nums text-foreground sm:text-[15px]">
-            {formatMoney(product.priceRange.minVariantPrice)}
-          </span>
-        </div>
+        {/* 2. Editorial serif title, light 1-line subtitle, and tiered price */}
+        <h3 className="line-clamp-2 font-serif text-[16px] font-normal leading-[1.3] text-foreground sm:text-[20px]">
+          <Link
+            to={url}
+            className="transition-colors duration-150 hover:text-terracotta"
+          >
+            {product.title}
+          </Link>
+        </h3>
 
-        {/* 3. Short floral composition description (shown from sm+) */}
-        <p className="mb-3.5 hidden flex-1 text-[13px] leading-relaxed text-muted-foreground sm:block">
-          {product.subtitle}
-        </p>
+        {product.subtitle && (
+          <p className="mt-1 hidden truncate text-[12.5px] leading-snug text-muted-foreground sm:block">
+            {product.subtitle}
+          </p>
+        )}
 
-        {/* 4. Refined understated Add to Bag action (shown from sm+) */}
-        <button
-          type="button"
-          disabled={isUnavailable}
-          onClick={() => onQuickAdd(product)}
-          className={cn(
-            'hidden h-11 w-full items-center justify-center gap-2 rounded-full border text-[12px] font-medium uppercase tracking-[0.1em] transition-colors duration-150 sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            isUnavailable
-              ? 'border-border/70 bg-secondary/50 text-muted-foreground cursor-not-allowed'
-              : 'border-border bg-transparent text-foreground hover:border-foreground hover:bg-primary hover:text-primary-foreground cursor-pointer',
-          )}
-        >
-          {!isUnavailable && <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.6} />}
-          <span>
-            {availability === 'temporarily_unavailable'
-              ? t('states.temporarilyUnavailable')
-              : availability === 'sold_out'
-                ? t('states.soldOut')
-                : t('add')}
-          </span>
-        </button>
+        <span className="mt-1.5 font-sans text-[14px] font-medium tabular-nums text-foreground/90 sm:text-[14.5px]">
+          {priceText}
+        </span>
       </div>
     </article>
   );

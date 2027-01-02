@@ -94,6 +94,7 @@
   "save": "Save bouquet",
   "angles": "View angles for {{name}}",
   "palette": "Color palette",
+  "fromPrice": "From {{price}}",
   "add": "Add to Bag",
   "inspect": "Inspect {{name}}",
   "details": "Inspect details & angles",

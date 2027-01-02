@@ -13,6 +13,11 @@ export default function AboutPage() {
       <div className="page-container">
         {/* Editorial Manifesto Header */}
         <header className="mx-auto max-w-[760px] text-center">
+          <img
+            src={assetUrl('/images/brand/logo.svg')}
+            alt="MS Flowers Handcrafts"
+            className="mx-auto mb-5 h-[112px] w-[112px] object-contain md:mb-6 md:h-[132px] md:w-[132px]"
+          />
           <p className="mb-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-olive">
             {t('aboutPage.eyebrow')}
           </p>

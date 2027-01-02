@@ -52,7 +52,7 @@ export default function BackToTopButton({ hidden = false, raisedOnMobile = false
       inert={!show || undefined}
       tabIndex={show ? 0 : -1}
       className={cn(
-        'fixed right-4 z-30 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[rgba(48,56,46,0.14)] bg-[rgba(250,248,242,0.82)] text-[#30382E] shadow-[0_8px_24px_-6px_rgba(48,56,46,0.16)] backdrop-blur-[16px] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FAF8F3] hover:text-botanical cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:right-6 md:h-11 md:w-11',
+        'fixed right-4 z-30 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[rgba(48,56,46,0.14)] bg-[rgba(250,248,242,0.55)] text-[#30382E] shadow-[0_8px_24px_-6px_rgba(48,56,46,0.14),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-[14px] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[rgba(250,248,242,0.75)] hover:text-botanical cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:right-6 md:h-11 md:w-11',
         raisedOnMobile
           ? 'bottom-[calc(86px+env(safe-area-inset-bottom))] md:bottom-6'
           : import.meta.env.DEV

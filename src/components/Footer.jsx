@@ -5,7 +5,7 @@ import { ArrowRight, Check, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { markNewsletterSubscribed } from '@/hooks/useWelcomeGift';
 import { subscribeNewsletter } from '@/lib/commerce/newsletterService';
-import { cn } from '@/lib/utils';
+import { assetUrl, cn } from '@/lib/utils';
 
 function MobileFooterSection({ title, children }) {
   const [open, setOpen] = useState(false);
@@ -129,11 +129,16 @@ export default function Footer() {
           <div className="pb-6">
             <Link
               to="/#top"
-              className="inline-block font-serif text-[21px] font-medium uppercase tracking-[0.2em] text-foreground transition-colors duration-150 hover:text-terracotta"
+              aria-label="MS Flowers"
+              className="inline-block transition-opacity duration-150 hover:opacity-80"
             >
-              MS Flowers
+              <img
+                src={assetUrl('/images/brand/logo.svg')}
+                alt="MS Flowers Handcrafts"
+                className="h-[78px] w-[78px] object-contain"
+              />
             </Link>
-            <p className="mt-2.5 max-w-[300px] font-serif text-[17px] leading-[1.55] text-foreground">
+            <p className="mt-3 max-w-[300px] font-serif text-[17px] leading-[1.55] text-foreground">
               {t('footerStatement')}
             </p>
             <div className="mt-4">
@@ -228,15 +233,20 @@ export default function Footer() {
 
         {/* Desktop Multi-Column Footer (preserved) */}
         <div className="hidden grid-cols-2 gap-10 pb-12 md:grid lg:grid-cols-[1.35fr_0.8fr_1fr_1.15fr]">
-          {/* Column 1: Wordmark & Brand Statement */}
+          {/* Column 1: Heritage Botanical Crest & Brand Statement */}
           <div>
             <Link
               to="/#top"
-              className="inline-block font-serif text-[22px] font-medium uppercase tracking-[0.2em] text-foreground transition-colors duration-150 hover:text-terracotta"
+              aria-label="MS Flowers"
+              className="inline-block transition-opacity duration-150 hover:opacity-80"
             >
-              MS Flowers
+              <img
+                src={assetUrl('/images/brand/logo.svg')}
+                alt="MS Flowers Handcrafts"
+                className="h-[96px] w-[96px] object-contain"
+              />
             </Link>
-            <p className="mt-3 max-w-[320px] font-serif text-[18px] leading-[1.6] text-foreground md:text-[20px]">
+            <p className="mt-3.5 max-w-[320px] font-serif text-[18px] leading-[1.6] text-foreground md:text-[20px]">
               {t('footerStatement')}
             </p>
             <p className="mt-2.5 text-[13px] leading-[1.7] text-muted-foreground">
