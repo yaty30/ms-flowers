@@ -49,6 +49,7 @@ export function getMockProducts() {
       featuredImage: images[0],
       images,
       variants,
+      paletteOptions: b.paletteOptions || null,
       priceRange: {
         minVariantPrice: { amount: String(b.price), currencyCode },
         maxVariantPrice: { amount: String(b.deluxePrice), currencyCode },
@@ -72,13 +73,30 @@ export function localizeProduct(product, t) {
       product.id !== 'gid://shopify/Product/' + product.handle) return product;
   const copy = t('products.' + product.handle, { returnObjects: true, defaultValue: '' });
   if (!copy) return product;
-  const { title, subtitle, description, badge, wrapping, stems, meaning, occasions } = copy;
-  const images = product.images.map(image => ({
-    ...image,
-    altText: title + ' · ' + t(image.angle + 'View'),
-  }));
+  const { title, subtitle, description, badge, wrapping, stems, meaning, occasions, palettes } = copy;
+  const localizedPalettes = product.paletteOptions
+    ? product.paletteOptions.map((opt) => ({
+        ...opt,
+        label: palettes?.[opt.id]?.label || opt.label,
+        note: palettes?.[opt.id]?.note || opt.note,
+      }))
+    : null;
+  const images = product.images.map((image) => {
+    const matchedPalette = localizedPalettes?.find(
+      (opt) => opt.imageAngle === image.angle,
+    );
+    return {
+      ...image,
+      label: matchedPalette?.label,
+      altText:
+        title +
+        ' · ' +
+        (matchedPalette ? matchedPalette.label : t(image.angle + 'View')),
+    };
+  });
   return {
     ...product, title, subtitle, description, images, featuredImage: images[0],
+    paletteOptions: localizedPalettes,
     variants: product.variants.map(variant => ({
       ...variant,
       title: t(variant.title === 'Standard' ? 'standard' : 'deluxe'),

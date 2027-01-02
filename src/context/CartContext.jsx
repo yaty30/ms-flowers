@@ -121,6 +121,7 @@ export function CartProvider({ children }) {
     cardTo = '',
     cardFrom = '',
     expectedDate,
+    colourPalette = '',
   }) => {
     if (product?.availableForSale === false || variant?.availableForSale === false) {
       toast.error(i18n.t('states.cannotAddUnavailable'));
@@ -130,7 +131,12 @@ export function CartProvider({ children }) {
     const cleanNote = giftNote.trim();
     const cleanTo = cardTo.trim();
     const cleanFrom = cardFrom.trim();
+    const cleanPalette = colourPalette.trim();
     const attributes = [];
+
+    if (cleanPalette) {
+      attributes.push({ key: 'Colour Palette', value: cleanPalette });
+    }
 
     // Single order-level delivery date: selecting a date on a PDP updates the order date
     if (expectedDate && isDeliveryDateValid(expectedDate)) {

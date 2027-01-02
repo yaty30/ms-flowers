@@ -104,8 +104,17 @@
   "prev": "Previous angle",
   "next": "Next angle",
   "size": "Choose Size",
+  "choosePalette": "Choose Colour Palette",
   "sizeGuide": "Size Guide",
   "sizeGuideNote": "Standard is approx. {{dimensions}}; Deluxe includes ~35% fuller stems for a wider, more sculptural silhouette.",
+  "sizeReference": {
+    "eyebrow": "BOUQUET SCALE",
+    "title": "Bouquet Size Reference",
+    "subtitle": "Compare how Standard and Deluxe sit in hand (reference stature approx. 165 cm). Tap a tier to select it.",
+    "standardNote": "Balanced everyday proportion for birthdays, dinner tables, and thoughtful gifting.",
+    "deluxeNote": "Wider, fuller silhouette with ~35% more seasonal stems for anniversaries and milestones.",
+    "scaleFootnote": "Because every bouquet is handcrafted from fresh seasonal blooms, exact dimensions may vary slightly by stem variety."
+  },
   "stems": "Included Stems",
   "approx": "Approx.",
   "note": "Complimentary Card Note (Optional)",

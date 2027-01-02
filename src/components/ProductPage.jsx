@@ -31,6 +31,7 @@ import { Link } from 'react-router-dom';
 import { useCart } from '@/context/CartContext';
 import { useDevScenarios } from '@/context/DevScenarioContext';
 import AddonGiftSection from './AddonGiftSection';
+import BouquetSizeGuideModal from './BouquetSizeGuideModal';
 import { getProductAvailability } from '@/lib/availability';
 import {
   findNextAvailableDeliveryDate,
@@ -99,9 +100,13 @@ export default function ProductPage({
   const firstAvailableVariant =
     variants.find((v) => v.availableForSale !== false) || variants[0];
 
+  const paletteOptions = product?.paletteOptions || [];
   const firstAngle =
     images.find((image) => image.angle === 'front')?.angle || images[0]?.angle;
   const [angle, setAngle] = useState(firstAngle);
+  const [selectedPaletteId, setSelectedPaletteId] = useState(
+    paletteOptions[0]?.id || '',
+  );
   const [selectedVariantId, setSelectedVariantId] = useState(
     firstAvailableVariant?.id,
   );
@@ -239,11 +244,25 @@ export default function ProductPage({
     touchStartRef.current = null;
   };
 
+  const selectedPalette =
+    paletteOptions.find((opt) => opt.id === selectedPaletteId) ||
+    paletteOptions[0] ||
+    null;
+
+  const handleSelectPalette = (opt) => {
+    setSelectedPaletteId(opt.id);
+    if (opt.imageAngle) {
+      setAngle(opt.imageAngle);
+      setZoomed(false);
+    }
+  };
+
   const handleAdd = () => {
     onAddToCart({
       product,
       variant: activeVariant,
       expectedDate: fulfillment.date,
+      colourPalette: selectedPalette?.label || '',
       cardOption,
       cardTo: cardOption === 'print' ? cardTo : '',
       cardFrom: cardOption === 'print' ? cardFrom : '',
@@ -327,6 +346,12 @@ export default function ProductPage({
                   type="button"
                   onClick={() => {
                     setAngle(img.angle);
+                    const matchedPalette = paletteOptions.find(
+                      (opt) => opt.imageAngle === img.angle,
+                    );
+                    if (matchedPalette) {
+                      setSelectedPaletteId(matchedPalette.id);
+                    }
                     setZoomed(false);
                   }}
                   className={cn(
@@ -341,11 +366,11 @@ export default function ProductPage({
                   />
                   <span
                     className={cn(
-                      'block py-1.5 text-xs font-semibold',
+                      'block truncate px-1 py-1.5 text-xs font-semibold',
                       isActive ? 'text-foreground' : 'text-muted-foreground',
                     )}
                   >
-                    {t(img.angle, img.angle)}
+                    {img.label || t(img.angle, img.angle)}
                   </span>
                 </button>
               );
@@ -381,6 +406,70 @@ export default function ProductPage({
           <p className="text-[15px] leading-[1.7] text-muted-foreground">
             {product.description}
           </p>
+
+          {/* Optional Colour Palette Selector (for Florist's Choice / palette-driven SKUs) */}
+          {paletteOptions.length > 0 && (
+            <div className="border-t border-border pt-5">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  {t('choosePalette')}
+                </span>
+                {selectedPalette && (
+                  <span className="text-[12px] font-medium text-foreground">
+                    {selectedPalette.label}
+                  </span>
+                )}
+              </div>
+              <div
+                role="radiogroup"
+                aria-label={t('choosePalette')}
+                className="grid grid-cols-2 gap-2.5"
+              >
+                {paletteOptions.map((opt) => {
+                  const active = opt.id === selectedPalette?.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => handleSelectPalette(opt)}
+                      className={cn(
+                        'flex flex-col rounded-[10px] border px-3.5 py-3 text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        active
+                          ? 'border-botanical bg-secondary/65 ring-1 ring-botanical/20'
+                          : 'border-border bg-card hover:border-foreground/35',
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1">
+                          {opt.swatches.map((hex, i) => (
+                            <span
+                              key={i}
+                              className="h-3.5 w-3.5 rounded-full border border-foreground/15"
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
+                        </span>
+                        {active && (
+                          <Check
+                            className="h-3.5 w-3.5 shrink-0 text-botanical"
+                            strokeWidth={2}
+                          />
+                        )}
+                      </div>
+                      <span className="mt-2 text-[13.5px] font-medium text-foreground">
+                        {opt.label}
+                      </span>
+                      <span className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-muted-foreground">
+                        {opt.note}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Variant Size Selector + Visual Size Guide */}
           <div className="border-t border-border pt-5">
@@ -430,72 +519,14 @@ export default function ProductPage({
               })}
             </RadioGroup>
 
-            {/* Collapsible Botanical Size Comparison Guide */}
-            <div
-              inert={!showSizeGuide || undefined}
-              aria-hidden={!showSizeGuide}
-              className={cn(
-                'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
-                showSizeGuide
-                  ? 'mt-3.5 grid-rows-[1fr] opacity-100'
-                  : 'pointer-events-none grid-rows-[0fr] opacity-0',
-              )}
-            >
-              <div className="overflow-hidden">
-                <div className="rounded-[10px] border border-border/80 bg-secondary/45 px-4 py-4">
-                  <svg
-                    viewBox="0 0 320 156"
-                    className="mx-auto w-full max-w-[290px]"
-                    role="img"
-                    aria-label={t('sizeGuide')}
-                  >
-                    {[
-                      { x: 88, scale: 0.82, label: t('standard') },
-                      { x: 232, scale: 1.0, label: t('deluxe') },
-                    ].map((b) => (
-                      <g key={b.label}>
-                        <g transform={`translate(${b.x} 126) scale(${b.scale})`}>
-                          <ellipse cx="0" cy="2" rx="34" ry="4.5" fill="#77816b" opacity="0.16" />
-                          <path
-                            d="M-48 -96 L-15 -32 L-18 0 L18 0 L15 -32 L48 -96 L0 -68Z"
-                            fill="#e7dfd2"
-                            stroke="#cfc3b0"
-                          />
-                          <path d="M-48 -96 L15 -32 L-15 -32Z" fill="#f3ede2" />
-                          <path d="M48 -96 L-15 -32 L15 -32Z" fill="#ddd2c1" />
-                          <ellipse cx="-22" cy="-98" rx="9" ry="11" fill="#d9b4ae" />
-                          <ellipse cx="0" cy="-110" rx="10" ry="12" fill="#efe4d6" stroke="#d5c6b1" strokeWidth="0.7" />
-                          <ellipse cx="22" cy="-99" rx="9" ry="11" fill="#d9b4ae" />
-                          <ellipse cx="0" cy="-86" rx="9" ry="10" fill="#e5c8c1" />
-                          <ellipse cx="-14" cy="-76" rx="7" ry="9" fill="#8d9981" />
-                          <ellipse cx="16" cy="-77" rx="7" ry="9" fill="#a2ad96" />
-                          <path
-                            d="M-16 -33 Q-36 -44 -26 -24 Q-19 -20 0 -33 Q36 -45 26 -24 Q19 -19 0 -33"
-                            stroke="#3d493b"
-                            strokeWidth="3.2"
-                            fill="none"
-                          />
-                        </g>
-                        <text
-                          x={b.x}
-                          y="148"
-                          fontSize="11.5"
-                          textAnchor="middle"
-                          fill="#2f352e"
-                        >
-                          {b.label}
-                        </text>
-                      </g>
-                    ))}
-                  </svg>
-                  <p className="mt-2 text-center text-[12px] leading-relaxed text-muted-foreground">
-                    {t('sizeGuideNote', {
-                      dimensions: product.metafields.dimensions,
-                    })}
-                  </p>
-                </div>
-              </div>
-            </div>
+            <BouquetSizeGuideModal
+              open={showSizeGuide}
+              onOpenChange={setShowSizeGuide}
+              dimensions={product.metafields.dimensions}
+              variants={variants}
+              selectedVariantId={selectedVariantId}
+              onSelectVariant={setSelectedVariantId}
+            />
           </div>
 
           {/* Order Expected Delivery Date Selector (4–30 days ahead, synced with order) */}

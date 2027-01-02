@@ -48,6 +48,71 @@ export const OCCASIONS = [
 
 export const BOUQUETS = [
   {
+    id: 'florists-choice',
+    name: 'Florist’s Choice',
+    subtitle: 'Seasonal Bouquet by Colour Palette',
+    price: 580,
+    deluxePrice: 820,
+    category: 'blush-peach',
+    occasionIds: ['romantic', 'birthday', 'appreciation', 'celebration', 'everyday'],
+    tags: ['Signature', 'Seasonal'],
+    badge: 'Florist’s Choice',
+    palette: ['#F5CDD6', '#8EB5DE', '#D7B4C4', '#F4B499'],
+    dimensions: '38 cm W × 52 cm H',
+    wrapping: 'Palette-matched layered matte paper & satin ribbon',
+    description:
+      'Leave the stem selection to our florists. Choose your preferred colour mood and size, and we will hand-craft a one-of-a-kind bouquet from the morning’s freshest seasonal blooms.',
+    meaning:
+      'Each Florist’s Choice arrangement celebrates the fleeting peak of the flower market—composed spontaneously around your chosen colour story for effortless grace.',
+    occasions: [
+      'Thoughtful birthdays & everyday surprises',
+      'Effortless romantic & appreciation gifting',
+      'When you want the freshest market blooms of the day',
+    ],
+    stems: [
+      'Peak-Season Focal Blooms (Roses, Peonies or Hydrangeas)',
+      'Fragrant Seasonal Spires & Secondary Stems',
+      'Textural Filler Blooms & Fresh Studio Foliage',
+      'Palette-Matched Architectural Wrapping & Ribbon',
+    ],
+    paletteOptions: [
+      {
+        id: 'blush-ivory',
+        label: 'Blush & Ivory',
+        note: 'Soft pink roses, creamy stock & airy gypsophila',
+        swatches: ['#F5CDD6', '#FAF7F2', '#7E8C7D'],
+        imageAngle: 'blush-ivory',
+      },
+      {
+        id: 'pastel-blues',
+        label: 'Pastel Blues',
+        note: 'Sky hydrangeas, powder-blue tones & crisp whites',
+        swatches: ['#8EB5DE', '#C6DCEF', '#F6F2EA'],
+        imageAngle: 'pastel-blues',
+      },
+      {
+        id: 'champagne-lilac',
+        label: 'Champagne & Lilac',
+        note: 'Dusty mauve roses, warm champagne & silver foliage',
+        swatches: ['#D7B4C4', '#DEC9B2', '#8B9A86'],
+        imageAngle: 'champagne-lilac',
+      },
+      {
+        id: 'apricot-meadow',
+        label: 'Apricot Meadow',
+        note: 'Warm peach garden roses, cream blooms & chamomile',
+        swatches: ['#F4B499', '#FAF3E3', '#7B9367'],
+        imageAngle: 'apricot-meadow',
+      },
+    ],
+    images: {
+      'blush-ivory': '/images/bouquets/blush-reverie/front.jpg',
+      'pastel-blues': '/images/bouquets/azure-hydrangea/front.jpg',
+      'champagne-lilac': '/images/bouquets/champagne-lilac/front.jpg',
+      'apricot-meadow': '/images/bouquets/meadow-peaches/front.jpg',
+    },
+  },
+  {
     id: 'blush-and-sky',
     name: 'Blush & Sky',
     subtitle: 'Garden Roses & Sky Delphiniums',

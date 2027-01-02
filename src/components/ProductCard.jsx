@@ -96,24 +96,54 @@ export default function ProductCard({
           </button>
         </div>
 
-        {/* Minimal warm-ivory angle selector (shown from sm+ when handler provided) */}
+        {/* Minimal warm-ivory angle or colour-palette selector (shown from sm+ when handler provided) */}
         {images.length > 1 && onAngleChange && (
           <div
             className="absolute inset-x-3 bottom-3 hidden justify-center sm:flex"
             onClick={(e) => e.stopPropagation()}
           >
-            <Tabs value={activeAngle} onValueChange={onAngleChange}>
-              <TabsList
-                style={{ '--angle': images.indexOf(currentImage) }}
-                aria-label={t('angles', { name: product.title })}
+            {product.paletteOptions?.length > 0 ? (
+              <div
+                role="radiogroup"
+                aria-label={t('choosePalette')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/88 px-2.5 py-1.5 backdrop-blur-md"
               >
-                {images.map((img) => (
-                  <TabsTrigger key={img.angle} value={img.angle}>
-                    {t(img.angle, img.angle)}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+                {product.paletteOptions.map((opt) => {
+                  const active = activeAngle === opt.imageAngle;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      aria-label={opt.label}
+                      title={opt.label}
+                      onClick={() => onAngleChange(opt.imageAngle)}
+                      className={cn(
+                        'h-4 w-4 rounded-full border transition-transform duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        active
+                          ? 'scale-115 border-foreground ring-1 ring-foreground/25'
+                          : 'border-foreground/20 hover:scale-105',
+                      )}
+                      style={{ backgroundColor: opt.swatches[0] }}
+                    />
+                  );
+                })}
+              </div>
+            ) : (
+              <Tabs value={activeAngle} onValueChange={onAngleChange}>
+                <TabsList
+                  style={{ '--angle': images.indexOf(currentImage) }}
+                  aria-label={t('angles', { name: product.title })}
+                >
+                  {images.map((img) => (
+                    <TabsTrigger key={img.angle} value={img.angle}>
+                      {t(img.angle, img.angle)}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
+            )}
           </div>
         )}
       </div>
