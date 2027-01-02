@@ -97,6 +97,35 @@ export const SAMPLE_ORDERS = [
       delivered: '2026-05-12 12:18',
     },
   },
+  {
+    orderNumber: 'MS-2026-0755',
+    statusIndex: 0,
+    cancelled: true,
+    cancelledAt: '2026-05-09 11:05',
+    cancellationReasonKey: 'customerRequest',
+    fulfillmentMethod: 'pickup',
+    scheduledDate: '2026-05-14',
+    timeSlot: '13:00 – 17:00',
+    currencyCode: CURRENCY,
+    subtotalAmount: '920',
+    discountAmount: '92',
+    discountCode: 'WELCOME10',
+    discountPercent: 10,
+    deliveryFee: '0',
+    totalAmount: '828',
+    isSample: true,
+    items: [
+      {
+        handle: 'the-kiss',
+        variantKey: 'standard',
+        quantity: 1,
+        unitPrice: '920',
+      },
+    ],
+    timestamps: {
+      confirmed: '2026-05-08 19:30',
+    },
+  },
 ];
 
 function normalizeOrderNumber(value) {
@@ -199,6 +228,37 @@ export function savePreviewOrder({
   }
 
   return order;
+}
+
+export function cancelPreviewOrder(orderNumber) {
+  const target = normalizeOrderNumber(orderNumber);
+  if (!target) return null;
+
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const cancelledAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  const existing = loadPreviewOrders();
+  let updatedOrder = null;
+  const next = existing.map((o) => {
+    if (normalizeOrderNumber(o.orderNumber) !== target) return o;
+    updatedOrder = {
+      ...o,
+      cancelled: true,
+      cancelledAt,
+      cancellationReasonKey: 'customerRequest',
+    };
+    return updatedOrder;
+  });
+
+  if (updatedOrder) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+  return updatedOrder;
 }
 
 export function findOrderByNumber(query) {

@@ -2,27 +2,34 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
+  AlertCircle,
   ArrowLeft,
   Calendar,
   Check,
   Clock,
   Flower2,
+  Loader2,
   PackageCheck,
+  RotateCcw,
   Search,
   Sparkles,
   Store,
   Truck,
+  XCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useDevScenarios } from '@/context/DevScenarioContext';
 import { formatMoney } from '@/lib/commerce';
 import {
   ORDER_STEPS,
   SAMPLE_ORDERS,
+  cancelPreviewOrder,
   findOrderByNumber,
   loadPreviewOrders,
 } from '@/data/orders';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 function StepIcon({ step, fulfillmentMethod, className }) {
   if (step === 'confirmed') return <Check className={className} strokeWidth={1.6} />;
@@ -38,42 +45,119 @@ function StepIcon({ step, fulfillmentMethod, className }) {
   return <Sparkles className={className} strokeWidth={1.5} />;
 }
 
+function TrackingSkeleton() {
+  return (
+    <section
+      className="mt-12 border-t border-border pt-10 lg:mt-14 lg:pt-12"
+      aria-busy="true"
+    >
+      <div className="mb-10 flex flex-col justify-between gap-5 rounded-xl bg-secondary/70 p-6 md:flex-row md:items-center md:p-8">
+        <div className="space-y-3">
+          <div className="h-6 w-52 animate-pulse rounded bg-border/80" />
+          <div className="h-4 w-72 animate-pulse rounded bg-border/60" />
+        </div>
+        <div className="h-9 w-32 animate-pulse rounded-full bg-border/80" />
+      </div>
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
+        <div className="space-y-6">
+          <div className="h-7 w-44 animate-pulse rounded bg-secondary" />
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="flex gap-4">
+              <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-secondary" />
+              <div className="flex-1 space-y-2 pt-1">
+                <div className="h-5 w-40 animate-pulse rounded bg-secondary" />
+                <div className="h-4 w-4/5 animate-pulse rounded bg-secondary/70" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="space-y-4 lg:border-l lg:border-border lg:pl-12">
+          <div className="h-7 w-36 animate-pulse rounded bg-secondary" />
+          <div className="flex gap-4 border-y border-border py-5">
+            <div className="h-[104px] w-[78px] shrink-0 animate-pulse rounded-[8px] bg-studio" />
+            <div className="flex-1 space-y-2">
+              <div className="h-5 w-2/3 animate-pulse rounded bg-secondary" />
+              <div className="h-4 w-1/3 animate-pulse rounded bg-secondary/70" />
+              <div className="h-4 w-1/4 animate-pulse rounded bg-secondary" />
+            </div>
+          </div>
+          <div className="space-y-2 pt-2">
+            <div className="h-4 w-full animate-pulse rounded bg-secondary/70" />
+            <div className="h-5 w-full animate-pulse rounded bg-secondary" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function OrderTrackingPage({ products }) {
   const { t } = useTranslation();
+  const { scenarios, setScenario } = useDevScenarios();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get('order') || '';
   const [inputValue, setInputValue] = useState(initialQuery);
   const [submittedQuery, setSubmittedQuery] = useState(initialQuery);
-  const [previewOrders] = useState(() => loadPreviewOrders());
+  const [previewOrders, setPreviewOrders] = useState(() => loadPreviewOrders());
+  const [lookingUp, setLookingUp] = useState(false);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [orderVersion, setOrderVersion] = useState(0);
 
   useEffect(() => {
     const paramOrder = searchParams.get('order') || '';
     if (paramOrder !== submittedQuery) {
       setInputValue(paramOrder);
       setSubmittedQuery(paramOrder);
+      setConfirmingCancel(false);
     }
   }, [searchParams, submittedQuery]);
 
   const activeOrder = useMemo(
     () => (submittedQuery ? findOrderByNumber(submittedQuery) : null),
-    [submittedQuery],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [submittedQuery, orderVersion],
   );
+
+  const runLookup = (cleaned) => {
+    if (lookingUp) return;
+    setConfirmingCancel(false);
+    if (!cleaned) {
+      setSubmittedQuery('');
+      setSearchParams({}, { replace: true });
+      return;
+    }
+    setLookingUp(true);
+    setSearchParams({ order: cleaned }, { replace: true });
+    window.setTimeout(() => {
+      setSubmittedQuery(cleaned);
+      setLookingUp(false);
+    }, 260);
+  };
 
   const handleLookup = (e) => {
     e.preventDefault();
-    const cleaned = inputValue.trim();
-    setSubmittedQuery(cleaned);
-    if (cleaned) {
-      setSearchParams({ order: cleaned }, { replace: true });
-    } else {
-      setSearchParams({}, { replace: true });
-    }
+    runLookup(inputValue.trim());
   };
 
   const handleQuickSelect = (orderNumber) => {
     setInputValue(orderNumber);
-    setSubmittedQuery(orderNumber);
-    setSearchParams({ order: orderNumber }, { replace: true });
+    runLookup(orderNumber);
+  };
+
+  const handleConfirmCancel = () => {
+    if (!activeOrder?.isPreview || cancelling) return;
+    setCancelling(true);
+    window.setTimeout(() => {
+      const updated = cancelPreviewOrder(activeOrder.orderNumber);
+      if (updated) {
+        setPreviewOrders(loadPreviewOrders());
+        setOrderVersion((v) => v + 1);
+        setConfirmingCancel(false);
+        toast.success(t('states.orderCancelledToast'));
+      }
+      setCancelling(false);
+    }, 300);
   };
 
   const resolveStepCopy = (step, method) => {
@@ -95,12 +179,18 @@ export default function OrderTrackingPage({ products }) {
     };
   };
 
+  const isCancelled = Boolean(activeOrder?.cancelled);
   const activeStatusLabel = activeOrder
-    ? resolveStepCopy(
-        ORDER_STEPS[activeOrder.statusIndex],
-        activeOrder.fulfillmentMethod,
-      ).title
+    ? isCancelled
+      ? t('states.orderStatusCancelled')
+      : resolveStepCopy(
+          ORDER_STEPS[activeOrder.statusIndex],
+          activeOrder.fulfillmentMethod,
+        ).title
     : '';
+
+  const showLoading = lookingUp || scenarios.tracking === 'loading';
+  const showError = !showLoading && scenarios.tracking === 'error';
 
   return (
     <main className="py-12 md:py-16 lg:py-20">
@@ -148,8 +238,10 @@ export default function OrderTrackingPage({ products }) {
             <Button
               type="submit"
               size="lg"
+              disabled={lookingUp}
               className="h-12 shrink-0 px-7 text-[12px] font-medium uppercase tracking-[0.12em]"
             >
+              {lookingUp && <Loader2 className="h-4 w-4 animate-spin" />}
               {t('tracking.trackButton')}
             </Button>
           </form>
@@ -190,8 +282,41 @@ export default function OrderTrackingPage({ products }) {
           </div>
         </section>
 
-        {/* Results Section */}
-        {submittedQuery && !activeOrder && (
+        {/* Loading Skeleton */}
+        {showLoading && <TrackingSkeleton />}
+
+        {/* Lookup Error State */}
+        {showError && (
+          <section
+            role="alert"
+            className="mx-auto mt-12 max-w-[640px] rounded-xl border border-[#A34B3F]/25 bg-secondary/40 px-6 py-12 text-center"
+          >
+            <AlertCircle
+              className="mx-auto h-7 w-7 text-[#A34B3F]"
+              strokeWidth={1.4}
+            />
+            <h2 className="mt-3 font-serif text-2xl font-normal text-foreground">
+              {t('states.trackingErrorTitle')}
+            </h2>
+            <p className="mt-2 text-[14px] leading-[1.7] text-muted-foreground">
+              {t('states.trackingErrorDesc')}
+            </p>
+            <Button
+              variant="outline"
+              className="mt-5"
+              onClick={() => {
+                setScenario('tracking', 'normal');
+                if (inputValue.trim()) runLookup(inputValue.trim());
+              }}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {t('states.tryAgain')}
+            </Button>
+          </section>
+        )}
+
+        {/* Not Found State */}
+        {!showLoading && !showError && submittedQuery && !activeOrder && (
           <section className="mx-auto mt-12 max-w-[640px] rounded-xl border border-dashed border-border bg-secondary/40 px-6 py-12 text-center">
             <Flower2
               className="mx-auto h-7 w-7 text-muted-foreground"
@@ -203,10 +328,26 @@ export default function OrderTrackingPage({ products }) {
             <p className="mt-2 text-[14px] leading-[1.7] text-muted-foreground">
               {t('tracking.notFoundHint', { order: submittedQuery })}
             </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setInputValue('');
+                  setSubmittedQuery('');
+                  setSearchParams({}, { replace: true });
+                }}
+              >
+                {t('states.tryAgain')}
+              </Button>
+              <Button asChild variant="ghost">
+                <Link to="/#collection">{t('browse')}</Link>
+              </Button>
+            </div>
           </section>
         )}
 
-        {activeOrder && (
+        {/* Active Order Details */}
+        {!showLoading && !showError && activeOrder && (
           <section className="mt-12 border-t border-border pt-10 lg:mt-14 lg:pt-12">
             {/* Status Summary Banner */}
             <div className="mb-10 flex flex-col justify-between gap-5 rounded-xl bg-secondary/70 p-6 md:flex-row md:items-center md:p-8">
@@ -248,24 +389,51 @@ export default function OrderTrackingPage({ products }) {
                 </div>
               </div>
 
-              <div className="inline-flex items-center gap-2 self-start rounded-full bg-botanical px-4 py-2 text-[13px] font-medium text-background md:self-center">
-                <span className="h-2 w-2 rounded-full bg-background/90" />
+              <div
+                className={cn(
+                  'inline-flex items-center gap-2 self-start rounded-full px-4 py-2 text-[13px] font-medium md:self-center',
+                  isCancelled
+                    ? 'bg-[#8E3C31] text-background'
+                    : 'bg-botanical text-background',
+                )}
+              >
+                {isCancelled ? (
+                  <XCircle className="h-4 w-4" strokeWidth={1.6} />
+                ) : (
+                  <span className="h-2 w-2 rounded-full bg-background/90" />
+                )}
                 {activeStatusLabel}
               </div>
             </div>
 
             {/* 2-Column Editorial Split: Progress Timeline + Bouquet Summary */}
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
-              {/* Left: 5-Step Floral Atelier Timeline */}
+              {/* Left: Lifecycle Status */}
               <div>
                 <h2 className="mb-6 font-serif text-[24px] font-normal text-foreground md:text-[28px]">
                   {t('tracking.timelineTitle')}
                 </h2>
 
-                <ol className="relative space-y-0">
+                {isCancelled && (
+                  <div className="mb-6 rounded-xl border border-[#A34B3F]/25 bg-[#A34B3F]/5 px-5 py-4 text-[13.5px] leading-[1.7] text-[#7D352B]">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 font-medium text-[#8E3C31]">
+                      <span>{t('states.orderCancelledHeading')}</span>
+                      {activeOrder.cancelledAt && (
+                        <span className="text-[12px] font-normal tabular-nums text-muted-foreground">
+                          {activeOrder.cancelledAt}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-muted-foreground">
+                      {t('states.orderCancelledDesc')}
+                    </p>
+                  </div>
+                )}
+
+                <ol className={cn('relative space-y-0', isCancelled && 'opacity-55')}>
                   {ORDER_STEPS.map((step, idx) => {
-                    const completed = idx < activeOrder.statusIndex;
-                    const current = idx === activeOrder.statusIndex;
+                    const completed = !isCancelled && idx < activeOrder.statusIndex;
+                    const current = !isCancelled && idx === activeOrder.statusIndex;
                     const isLast = idx === ORDER_STEPS.length - 1;
                     const { title, desc } = resolveStepCopy(
                       step,
@@ -342,6 +510,47 @@ export default function OrderTrackingPage({ products }) {
                     );
                   })}
                 </ol>
+
+                {/* Simulated Cancellation Control for Active Preview Orders */}
+                {activeOrder.isPreview && !isCancelled && (
+                  <div className="mt-8 border-t border-border pt-6">
+                    {!confirmingCancel ? (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmingCancel(true)}
+                        className="text-[13px] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[#8E3C31] cursor-pointer"
+                      >
+                        {t('states.cancelPreviewOrder')}
+                      </button>
+                    ) : (
+                      <div className="rounded-lg border border-border bg-secondary/50 p-4">
+                        <p className="text-[13.5px] leading-relaxed text-foreground">
+                          {t('states.cancelConfirmPrompt')}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2.5">
+                          <button
+                            type="button"
+                            disabled={cancelling}
+                            onClick={handleConfirmCancel}
+                            className="inline-flex h-10 items-center gap-1.5 rounded-[6px] bg-[#8E3C31] px-4 text-[13px] font-medium text-background transition-colors hover:bg-[#8E3C31]/90 disabled:opacity-60 cursor-pointer"
+                          >
+                            {cancelling && (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            )}
+                            <span>{t('states.confirmCancel')}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmingCancel(false)}
+                            className="h-10 rounded-[6px] border border-border bg-background px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-secondary cursor-pointer"
+                          >
+                            {t('cancel')}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Right: Order Bouquet Summary */}
@@ -371,7 +580,7 @@ export default function OrderTrackingPage({ products }) {
                               <img
                                 src={imageUrl}
                                 alt={title}
-                                className="h-full w-full object-cover"
+                                className="h-full w-full object-contain"
                               />
                             </div>
                           ) : (
