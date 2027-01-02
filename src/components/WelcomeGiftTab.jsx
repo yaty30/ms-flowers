@@ -1,20 +1,48 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Gift } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export default function WelcomeGiftTab({ visible, onClick }) {
   const { t } = useTranslation();
+  const [footerVisible, setFooterVisible] = useState(false);
 
-  if (!visible) return null;
+  useEffect(() => {
+    const footer = document.getElementById('studio');
+    if (!footer || typeof IntersectionObserver === 'undefined') return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setFooterVisible(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+
+  const show = visible && !footerVisible;
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="fixed left-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-border bg-[#FAF8F3]/95 px-3 text-[12px] font-medium text-[#30382E] shadow-[0_6px_20px_-6px_rgba(48,56,46,0.14)] backdrop-blur-xs transition-colors duration-150 hover:bg-secondary md:left-6 md:bottom-6 md:h-10 md:px-3.5 md:text-[12.5px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={t('welcomeGift.tabLabel')}
+      aria-hidden={!show}
+      tabIndex={show ? 0 : -1}
+      className={cn(
+        // Mobile: 46x46 circular frosted-glass gift icon button, 16px from left/bottom + safe area
+        'fixed left-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-30 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[rgba(48,56,46,0.14)] bg-[rgba(250,248,242,0.65)] text-[#30382E] shadow-[0_8px_24px_-6px_rgba(48,56,46,0.16)] backdrop-blur-[16px] transition-all duration-200 hover:bg-[#FAF8F3]/90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        // Desktop: preserve labelled warm ivory tab
+        'md:left-6 md:bottom-6 md:h-10 md:w-auto md:gap-2 md:rounded-[8px] md:border-border md:bg-[#FAF8F3] md:px-3.5 md:text-[12.5px] md:font-medium md:hover:bg-secondary',
+        show
+          ? 'translate-y-0 opacity-100'
+          : 'pointer-events-none translate-y-2 opacity-0',
+      )}
     >
-      <Gift className="h-3.5 w-3.5 text-botanical" strokeWidth={1.5} />
-      <span>{t('welcomeGift.tabLabel')}</span>
+      <Gift
+        className="h-[21px] w-[21px] text-botanical md:h-3.5 md:w-3.5"
+        strokeWidth={1.5}
+      />
+      <span className="hidden md:inline">{t('welcomeGift.tabLabel')}</span>
     </button>
   );
 }
