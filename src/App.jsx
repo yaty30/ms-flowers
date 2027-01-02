@@ -262,6 +262,7 @@ export default function App() {
               key={selectedProduct.id}
               product={selectedProduct}
               isSaved={savedIds.includes(selectedProduct.id)}
+              savedIds={savedIds}
               onToggleSave={handleToggleSave}
               onAddToCart={addLine}
               related={products
@@ -271,7 +272,7 @@ export default function App() {
                     Number(b.category === selectedProduct.category) -
                     Number(a.category === selectedProduct.category),
                 )
-                .slice(0, 3)}
+                .slice(0, 4)}
             />
           ) : !loaded ? (
             <div

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import BouquetImage from './BouquetImage';
 import PhotoLightbox from './PhotoLightbox';
+import ProductCard from './ProductCard';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
@@ -81,6 +82,7 @@ export default function ProductPage({
   product,
   related,
   isSaved,
+  savedIds = [],
   onToggleSave,
   onAddToCart,
 }) {
@@ -100,7 +102,49 @@ export default function ProductPage({
   const [cardFrom, setCardFrom] = useState('');
   const [giftNote, setGiftNote] = useState('');
   const [zoomed, setZoomed] = useState(false);
+  const [relatedPreview, setRelatedPreview] = useState(null);
+  const [inlineCtaVisible, setInlineCtaVisible] = useState(true);
+  const [relatedVisible, setRelatedVisible] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
+  const inlineCtaRef = useRef(null);
+  const relatedRef = useRef(null);
   const touchStartX = useRef(null);
+
+  // IntersectionObserver for mobile sticky Add-to-Bag bar:
+  // Hide when inline CTA, Recommended Products, or Footer is visible.
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+
+    const ctaEl = inlineCtaRef.current;
+    const relEl = relatedRef.current;
+    const footerEl = document.getElementById('studio');
+
+    const ctaObs = new IntersectionObserver(
+      ([entry]) => setInlineCtaVisible(entry.isIntersecting),
+      { threshold: 0.1 },
+    );
+    const relObs = new IntersectionObserver(
+      ([entry]) => setRelatedVisible(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+    const footerObs = new IntersectionObserver(
+      ([entry]) => setFooterVisible(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+
+    if (ctaEl) ctaObs.observe(ctaEl);
+    if (relEl) relObs.observe(relEl);
+    if (footerEl) footerObs.observe(footerEl);
+
+    return () => {
+      ctaObs.disconnect();
+      relObs.disconnect();
+      footerObs.disconnect();
+    };
+  }, [product?.id]);
+
+  const showMobileStickyBar =
+    !inlineCtaVisible && !relatedVisible && !footerVisible;
 
   const cycleAngle = (dir) => {
     if (images.length <= 1) return;
@@ -192,17 +236,13 @@ export default function ProductPage({
               />
             )}
 
-            <span className="absolute bottom-3 left-3 rounded-full bg-foreground/80 px-3 py-1 text-xs font-semibold text-white">
-              {t(angle + 'View', angle)}
-            </span>
-
             <button
               type="button"
               onClick={() => setZoomed(true)}
               aria-label={t('zoomIn')}
-              className="absolute right-4 bottom-4 grid size-11 place-items-center rounded-full bg-white/90"
+              className="absolute right-3 bottom-3 grid h-11 w-11 place-items-center rounded-full bg-background/88 text-foreground backdrop-blur-xs transition-colors duration-150 hover:bg-background cursor-pointer"
             >
-              <ZoomIn size={19} />
+              <ZoomIn size={19} strokeWidth={1.5} />
             </button>
 
             {images.length > 1 && (
@@ -211,17 +251,17 @@ export default function ProductPage({
                   type="button"
                   onClick={() => cycleAngle(-1)}
                   aria-label={t('prev')}
-                  className="absolute left-2.5 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-foreground shadow-xs cursor-pointer"
+                  className="absolute left-2.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-background/88 text-foreground backdrop-blur-xs transition-colors duration-150 hover:bg-background cursor-pointer"
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  <ChevronLeft className="h-5 w-5" strokeWidth={1.5} />
                 </button>
                 <button
                   type="button"
                   onClick={() => cycleAngle(1)}
                   aria-label={t('next')}
-                  className="absolute right-2.5 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-foreground shadow-xs cursor-pointer"
+                  className="absolute right-2.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-background/88 text-foreground backdrop-blur-xs transition-colors duration-150 hover:bg-background cursor-pointer"
                 >
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight className="h-5 w-5" strokeWidth={1.5} />
                 </button>
               </>
             )}
@@ -435,8 +475,8 @@ export default function ProductPage({
             )}
           </div>
 
-          {/* Primary Add to Bag CTA */}
-          <div className="product-actions flex gap-3">
+          {/* Primary Inline Add to Bag CTA */}
+          <div ref={inlineCtaRef} className="flex gap-3">
             <Button
               size="lg"
               className="h-12 flex-1 rounded-full px-5 text-[12px] uppercase tracking-[0.12em]"
@@ -609,38 +649,73 @@ export default function ProductPage({
         </section>
       </div>
 
-      {/* Related Bouquets */}
-      <section className="mt-16 border-t border-border pt-12">
-        <h2 className="mb-8 font-serif text-[32px] font-normal md:text-[36px]">
+      {/* Recommended Bouquets (reuses ProductCard, 2×2 on mobile, 4-col on desktop) */}
+      <section
+        ref={relatedRef}
+        className="mt-14 border-t border-border pt-10 md:mt-16 md:pt-12"
+      >
+        <h2 className="mb-6 font-serif text-[28px] font-normal md:mb-8 md:text-[34px]">
           {t('related')}
         </h2>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:gap-x-8">
+        <div className="grid grid-cols-1 gap-x-3.5 gap-y-7 min-[360px]:grid-cols-2 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4 lg:gap-x-8">
           {related.map((item) => (
-            <Link
+            <ProductCard
               key={item.id}
-              to={'/products/' + encodeURIComponent(item.handle)}
-              className="group"
-            >
-              <div className="aspect-[3/4] overflow-hidden rounded-[10px] bg-studio">
-                <img
-                  src={item.featuredImage?.url}
-                  alt={item.title}
-                  loading="lazy"
-                  className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-serif text-[22px] font-normal leading-snug transition-colors duration-150 group-hover:text-terracotta">
-                  {item.title}
-                </h3>
-                <span className="text-[14px] font-medium tabular-nums">
-                  {formatMoney(item.priceRange.minVariantPrice)}
-                </span>
-              </div>
-            </Link>
+              product={item}
+              isSaved={savedIds.includes(item.id)}
+              onToggleSave={onToggleSave}
+              onQuickAdd={(p) =>
+                onAddToCart({ product: p, variant: p.variants[0] })
+              }
+              activeAngle={
+                relatedPreview?.source === item.id
+                  ? relatedPreview.angle
+                  : undefined
+              }
+              onAngleChange={(nextAngle) =>
+                setRelatedPreview({ source: item.id, angle: nextAngle })
+              }
+            />
           ))}
         </div>
       </section>
+
+      {/* Mobile-only Sticky Add to Bag (hidden when inline CTA, Recommended, or Footer is visible) */}
+      <div
+        aria-hidden={!showMobileStickyBar}
+        inert={!showMobileStickyBar || undefined}
+        className={cn(
+          'fixed inset-x-0 bottom-0 z-35 border-t border-border bg-background/96 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-md transition-all duration-200 md:hidden',
+          showMobileStickyBar
+            ? 'translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-full opacity-0',
+        )}
+      >
+        <div className="flex gap-2.5">
+          <Button
+            size="lg"
+            className="h-12 flex-1 rounded-full px-5 text-[12px] uppercase tracking-[0.12em]"
+            onClick={handleAdd}
+          >
+            <ShoppingBag className="h-4 w-4" strokeWidth={1.6} /> {t('add')} —{' '}
+            {formatMoney(activeVariant.price)}
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-12 w-12 shrink-0 rounded-full"
+            onClick={() => onToggleSave(product.id)}
+            aria-label={isSaved ? t('unsave') : t('save')}
+          >
+            <Heart
+              className="h-5 w-5"
+              strokeWidth={1.6}
+              fill={isSaved ? '#a87560' : 'none'}
+              color={isSaved ? '#a87560' : 'currentColor'}
+            />
+          </Button>
+        </div>
+      </div>
 
       <PhotoLightbox
         open={zoomed}
