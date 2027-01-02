@@ -140,6 +140,21 @@ export default function App() {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const loadMoreRef = React.useRef(null);
   const loadMoreTimerRef = React.useRef(null);
+  const collectionTabsRef = React.useRef(null);
+
+  const handleSelectCollection = (collectionId) => {
+    setActiveCollection(collectionId);
+    const tabsEl = collectionTabsRef.current;
+    if (tabsEl) {
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      tabsEl.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
+  };
 
   const prevRouteRef = React.useRef({
     key: location.key,
@@ -174,6 +189,10 @@ export default function App() {
     // In-app PUSH / REPLACE navigation: scroll to hash target (after mount if needed) or top of new route.
     if (location.hash) {
       const targetId = location.hash.slice(1);
+      if (targetId === 'top') {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        return;
+      }
       const scrollToTarget = () => {
         const section = document.getElementById(targetId);
         if (section) {
@@ -596,11 +615,14 @@ export default function App() {
               </div>
 
               {populatedCollections.length > 1 && (
-                <div className="relative mb-6">
+                <div
+                  ref={collectionTabsRef}
+                  className="relative mb-6 scroll-mt-[80px] lg:scroll-mt-[84px]"
+                >
                   <div className="no-scrollbar flex items-center gap-5 overflow-x-auto border-b border-border pr-6 sm:gap-6 sm:pr-0">
                     <button
                       type="button"
-                      onClick={() => setActiveCollection('all')}
+                      onClick={() => handleSelectCollection('all')}
                       className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 pt-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                         activeCollection === 'all'
                           ? 'border-foreground text-foreground'
@@ -613,7 +635,7 @@ export default function App() {
                       <button
                         key={col.id}
                         type="button"
-                        onClick={() => setActiveCollection(col.id)}
+                        onClick={() => handleSelectCollection(col.id)}
                         className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 pt-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                           activeCollection === col.id
                             ? 'border-foreground text-foreground'

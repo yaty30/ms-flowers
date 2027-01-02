@@ -21,7 +21,7 @@ export default function Hero({ campaign = HERO_CAMPAIGN }) {
   return (
     <section
       id="top"
-      className="relative overflow-hidden border-b border-border bg-background md:bg-[#f9eceb]"
+      className="relative scroll-mt-[68px] overflow-hidden border-b border-border bg-background md:bg-[#f9eceb] lg:scroll-mt-[72px]"
     >
       {/* Mobile: clean 4:3 framing of the hand-held bouquet above full-width cream copy */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f9eceb] sm:aspect-[3/2] md:hidden">

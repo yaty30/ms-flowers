@@ -471,63 +471,65 @@ export default function ProductPage({
             </div>
           )}
 
-          {/* Variant Size Selector + Visual Size Guide */}
-          <div className="border-t border-border pt-5">
-            <div className="mb-2.5 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                {t('size')}
-              </span>
-              <button
-                type="button"
-                aria-expanded={showSizeGuide}
-                onClick={() => setShowSizeGuide((v) => !v)}
-                className="inline-flex items-center gap-1 text-[12px] font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          {/* Variant Size Selector + Visual Size Guide (shown only for multi-size bouquets) */}
+          {variants.length > 1 && (
+            <div className="border-t border-border pt-5">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  {t('size')}
+                </span>
+                <button
+                  type="button"
+                  aria-expanded={showSizeGuide}
+                  onClick={() => setShowSizeGuide((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Ruler className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <span>{t('sizeGuide')}</span>
+                </button>
+              </div>
+              <RadioGroup
+                aria-label={t('size')}
+                value={selectedVariantId}
+                onValueChange={setSelectedVariantId}
+                className="grid-cols-2"
               >
-                <Ruler className="h-3.5 w-3.5" strokeWidth={1.5} />
-                <span>{t('sizeGuide')}</span>
-              </button>
-            </div>
-            <RadioGroup
-              aria-label={t('size')}
-              value={selectedVariantId}
-              onValueChange={setSelectedVariantId}
-              className="grid-cols-2"
-            >
-              {variants.map((variant) => {
-                const variantUnavailable = variant.availableForSale === false;
-                return (
-                  <RadioGroupCard
-                    key={variant.id}
-                    value={variant.id}
-                    disabled={variantUnavailable}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-1 text-[14px] font-medium">
-                      <span>{variant.title}</span>
-                      <span className="tabular-nums">
-                        {variantUnavailable
-                          ? t('states.variantUnavailable')
-                          : formatMoney(variant.price)}
-                      </span>
-                    </div>
-                    {variant.subtitle && (
-                      <div className="mt-0.5 text-[12px] text-muted-foreground">
-                        {variant.subtitle}
+                {variants.map((variant) => {
+                  const variantUnavailable = variant.availableForSale === false;
+                  return (
+                    <RadioGroupCard
+                      key={variant.id}
+                      value={variant.id}
+                      disabled={variantUnavailable}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-1 text-[14px] font-medium">
+                        <span>{variant.title}</span>
+                        <span className="tabular-nums">
+                          {variantUnavailable
+                            ? t('states.variantUnavailable')
+                            : formatMoney(variant.price)}
+                        </span>
                       </div>
-                    )}
-                  </RadioGroupCard>
-                );
-              })}
-            </RadioGroup>
+                      {variant.subtitle && (
+                        <div className="mt-0.5 text-[12px] text-muted-foreground">
+                          {variant.subtitle}
+                        </div>
+                      )}
+                    </RadioGroupCard>
+                  );
+                })}
+              </RadioGroup>
 
-            <BouquetSizeGuideModal
-              open={showSizeGuide}
-              onOpenChange={setShowSizeGuide}
-              dimensions={product.metafields.dimensions}
-              variants={variants}
-              selectedVariantId={selectedVariantId}
-              onSelectVariant={setSelectedVariantId}
-            />
-          </div>
+              <BouquetSizeGuideModal
+                open={showSizeGuide}
+                onOpenChange={setShowSizeGuide}
+                dimensions={product.metafields.dimensions}
+                variants={variants}
+                selectedVariantId={selectedVariantId}
+                onSelectVariant={setSelectedVariantId}
+              />
+            </div>
+          )}
 
           {/* Order Expected Delivery Date Selector (4–30 days ahead, synced with order) */}
           <div className="border-t border-border pt-5">

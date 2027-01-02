@@ -1,25 +1,25 @@
-import { useTranslation } from 'react-i18next';
-import React from 'react';
-import { assetUrl } from '@/lib/utils';
+import { useTranslation } from "react-i18next";
+import React from "react";
+import { assetUrl } from "@/lib/utils";
 
 const UNBOXING_ITEMS = [
   {
-    id: 'packaging',
-    image: '/images/unboxing/packaging.jpg',
-    titleKey: 'unboxingWrapTitle',
-    descKey: 'unboxingWrapDesc',
+    id: "packaging",
+    image: "/images/unboxing/packaging.jpg",
+    titleKey: "unboxingWrapTitle",
+    descKey: "unboxingWrapDesc",
   },
   {
-    id: 'card',
-    image: '/images/unboxing/card.jpg',
-    titleKey: 'unboxingCardTitle',
-    descKey: 'unboxingCardDesc',
+    id: "card",
+    image: "/images/unboxing/card.jpg",
+    titleKey: "unboxingCardTitle",
+    descKey: "unboxingCardDesc",
   },
   {
-    id: 'protection',
-    image: '/images/bouquets/blush-and-sky/back.jpg',
-    titleKey: 'unboxingProtectTitle',
-    descKey: 'unboxingProtectDesc',
+    id: "protection",
+    image: "/images/bouquets/blush-and-sky/back.jpg",
+    titleKey: "unboxingProtectTitle",
+    descKey: "unboxingProtectDesc",
   },
 ];
 
@@ -35,14 +35,14 @@ export default function UnboxingExperience() {
         <div className="mb-8 flex flex-col justify-between gap-4 md:mb-12 md:flex-row md:items-end">
           <div>
             <div className="mb-2 text-[12px] font-medium uppercase tracking-[0.14em] text-terracotta">
-              {t('unboxingEyebrow')}
+              {t("unboxingEyebrow")}
             </div>
             <h2 className="font-serif text-[30px] font-normal leading-[1.2] tracking-[-0.01em] text-foreground md:text-[36px]">
-              {t('unboxingTitle')}
+              {t("unboxingTitle")}
             </h2>
           </div>
           <p className="max-w-[460px] text-[14px] leading-[1.75] text-muted-foreground md:text-[15px]">
-            {t('unboxingIntro')}
+            {t("unboxingIntro")}
           </p>
         </div>
 

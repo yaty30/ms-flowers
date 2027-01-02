@@ -16,24 +16,36 @@ export function getMockProducts() {
       altText: `${b.name} — ${angle} view`,
     }));
 
-    const variants = [
-      {
-        id: `gid://shopify/ProductVariant/${b.id}-standard`,
-        title: 'Standard',
-        subtitle: 'As pictured',
-        availableForSale: true,
-        price: { amount: String(b.price), currencyCode },
-        selectedOptions: [{ name: 'Size', value: 'Standard' }],
-      },
-      {
-        id: `gid://shopify/ProductVariant/${b.id}-deluxe`,
-        title: 'Deluxe',
-        subtitle: '+35% fuller stems',
-        availableForSale: true,
-        price: { amount: String(b.deluxePrice), currencyCode },
-        selectedOptions: [{ name: 'Size', value: 'Deluxe' }],
-      },
-    ];
+    const isSingleSize = Boolean(b.singleSize || !b.deluxePrice);
+    const variants = isSingleSize
+      ? [
+          {
+            id: `gid://shopify/ProductVariant/${b.id}-default`,
+            title: 'Standard',
+            subtitle: 'As pictured',
+            availableForSale: true,
+            price: { amount: String(b.price), currencyCode },
+            selectedOptions: [{ name: 'Size', value: 'Standard' }],
+          },
+        ]
+      : [
+          {
+            id: `gid://shopify/ProductVariant/${b.id}-standard`,
+            title: 'Standard',
+            subtitle: 'As pictured',
+            availableForSale: true,
+            price: { amount: String(b.price), currencyCode },
+            selectedOptions: [{ name: 'Size', value: 'Standard' }],
+          },
+          {
+            id: `gid://shopify/ProductVariant/${b.id}-deluxe`,
+            title: 'Deluxe',
+            subtitle: '+35% fuller stems',
+            availableForSale: true,
+            price: { amount: String(b.deluxePrice), currencyCode },
+            selectedOptions: [{ name: 'Size', value: 'Deluxe' }],
+          },
+        ];
 
     return {
       id: `gid://shopify/Product/${b.id}`,
@@ -52,7 +64,10 @@ export function getMockProducts() {
       paletteOptions: b.paletteOptions || null,
       priceRange: {
         minVariantPrice: { amount: String(b.price), currencyCode },
-        maxVariantPrice: { amount: String(b.deluxePrice), currencyCode },
+        maxVariantPrice: {
+          amount: String(isSingleSize ? b.price : b.deluxePrice),
+          currencyCode,
+        },
       },
       metafields: {
         badge: b.badge,
