@@ -14,10 +14,7 @@ import {
   ShoppingBag,
   Ruler,
   Ribbon,
-  Plus,
-  Sparkles,
   Mail,
-  Flame,
   Flower2,
   Gift,
   Truck,
@@ -33,7 +30,7 @@ import { DeliveryDatePicker } from '@/components/ui/date-picker';
 import { Link } from 'react-router-dom';
 import { useCart } from '@/context/CartContext';
 import { useDevScenarios } from '@/context/DevScenarioContext';
-import { ADD_ONS, localizeAddon } from '@/data/addons';
+import AddonGiftSection from './AddonGiftSection';
 import { getProductAvailability } from '@/lib/availability';
 import {
   findNextAvailableDeliveryDate,
@@ -698,62 +695,8 @@ export default function ProductPage({
             )}
           </div>
 
-          {/* Complete Your Gift Add-Ons (Simplified — clean hairline list directly on canvas) */}
-          <div className="border-t border-border pt-5">
-            <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              {t('completeGift')}
-            </div>
-            <div className="divide-y divide-border/70">
-              {ADD_ONS.map((rawAddon) => {
-                const addon = localizeAddon(rawAddon, t);
-                const Icon =
-                  addon.icon === 'card'
-                    ? Mail
-                    : addon.icon === 'candle'
-                      ? Flame
-                      : Sparkles;
-                return (
-                  <div
-                    key={addon.id}
-                    className="flex min-w-0 items-center justify-between gap-3 py-3"
-                  >
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <Icon
-                        className="h-4 w-4 shrink-0 text-olive"
-                        strokeWidth={1.5}
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-baseline gap-2">
-                          <span className="truncate text-[14px] font-medium text-foreground">
-                            {addon.title}
-                          </span>
-                          <span className="shrink-0 text-[13px] font-medium tabular-nums text-terracotta">
-                            +{formatMoney(addon.variants[0].price)}
-                          </span>
-                        </div>
-                        <div className="line-clamp-2 text-[13px] leading-snug text-muted-foreground">
-                          {addon.subtitle}
-                        </div>
-                      </div>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-8 min-w-[68px] shrink-0 px-3 text-[11px] uppercase tracking-[0.08em]"
-                      onClick={() =>
-                        onAddToCart({
-                          product: addon,
-                          variant: addon.variants[0],
-                        })
-                      }
-                    >
-                      <Plus className="h-3.5 w-3.5" /> {t('addShort')}
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          {/* Complete Your Gift Add-Ons */}
+          <AddonGiftSection onAddToCart={onAddToCart} />
 
           {/* Hairline Editorial Accordions */}
           <div className="divide-y divide-border/80 border-y border-border/80">

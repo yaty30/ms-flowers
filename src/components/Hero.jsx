@@ -1,147 +1,102 @@
-import { useTranslation } from 'react-i18next';
-import BouquetImage from './BouquetImage';
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
+import { HERO_CAMPAIGN } from '@/config/heroCampaign';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import BouquetImage from './BouquetImage';
 
 export default function Hero({
   featuredProduct,
-  productCount = 6,
-  angle = featuredProduct?.images?.[0]?.angle || 'front',
-  onAngleChange,
-  onInspectFeatured,
+  campaign = HERO_CAMPAIGN,
 }) {
-  const { t } = useTranslation();
-  const images = featuredProduct?.images || [];
-  const activeImage =
-    images.find((img) => img.angle === angle) || featuredProduct?.featuredImage;
+  const { t, i18n } = useTranslation();
 
   if (!featuredProduct) return null;
 
+  const images = featuredProduct.images || [];
+  const primaryImage = featuredProduct.featuredImage || images[0];
+  const productPath = `/products/${featuredProduct.handle}`;
+  const collectionPath = campaign?.collectionId
+    ? `/?collection=${encodeURIComponent(campaign.collectionId)}#collection`
+    : '/#collection';
+
+  const isEnglish = i18n.language?.startsWith('en');
+
   return (
-    <section id="top" className="border-b border-border py-7 md:py-10 lg:py-12">
+    <section
+      id="top"
+      className="border-b border-border pt-4 pb-8 md:py-8 lg:py-8"
+    >
       <div className="page-container">
-        <div className="grid grid-cols-1 items-center gap-7 md:gap-9 lg:grid-cols-[1fr_0.92fr] lg:gap-14">
-          {/* Left Editorial Column */}
-          <div>
-            <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-terracotta">
-              {t('handwrapped')}
+        <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] md:gap-8 lg:gap-10 xl:gap-14">
+          {/* Editorial Copy Column — below image on mobile, left 45% on tablet/desktop */}
+          <div className="hero-fade-in order-2 md:order-1 md:pr-2">
+            <p className="mb-3.5 text-[11px] font-medium uppercase tracking-[0.18em] text-olive md:mb-4">
+              {t(campaign.copyKeys.eyebrow)}
             </p>
 
-            <h1 className="mb-4 font-serif text-[clamp(2.1rem,4.2vw,3.35rem)] font-normal leading-[1.15] tracking-[-0.01em] text-foreground">
-              {t('headline')}{' '}
-              <em className="whitespace-nowrap italic font-light text-olive">
-                {t('emphasis')}
-              </em>
+            <h1 className="mb-4 font-serif text-[clamp(2.15rem,4.3vw,3.85rem)] font-normal leading-[1.14] tracking-[-0.015em] text-foreground md:mb-5">
+              <span className="block">{t(campaign.copyKeys.headlineLine1)}</span>
+              <span
+                className={
+                  isEnglish
+                    ? 'mt-1 block italic font-light text-botanical'
+                    : 'mt-1.5 block font-light text-botanical'
+                }
+              >
+                {t(campaign.copyKeys.headlineLine2)}
+              </span>
             </h1>
 
-            <p className="mb-7 max-w-[440px] text-[14px] leading-relaxed text-muted-foreground">
-              {t('intro')}
+            <p className="mb-7 max-w-[440px] text-[15px] leading-[1.75] text-muted-foreground md:mb-8 md:text-[16px]">
+              {t(campaign.copyKeys.description)}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 lg:mb-12">
+            <div>
               <Button
                 asChild
                 size="lg"
-                className="uppercase tracking-[0.12em]"
+                className="h-12 w-full bg-botanical px-7 text-[12.5px] font-medium uppercase tracking-[0.12em] text-primary-foreground transition-colors duration-150 hover:bg-botanical/90 sm:w-auto"
               >
-                <a href="#collection">
-                  {t('explore')} <ArrowRight className="h-3.5 w-3.5" />
-                </a>
+                <Link to={collectionPath}>
+                  <span>{t(campaign.copyKeys.cta)}</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                </Link>
               </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="hidden uppercase tracking-[0.12em] lg:inline-flex"
-                onClick={() => onInspectFeatured(featuredProduct)}
-              >
-                {t('view')}
-              </Button>
-            </div>
-
-            <div className="hidden max-w-[400px] grid-cols-3 gap-6 border-t border-border pt-6 lg:grid">
-              <div>
-                <div className="font-serif text-2xl font-normal leading-none">
-                  {String(productCount).padStart(2, '0')}
-                </div>
-                <div className="mt-1.5 text-[11px] tracking-[0.08em] uppercase text-muted-foreground">
-                  {t('designs')}
-                </div>
-              </div>
-              <div>
-                <div className="font-serif text-2xl font-normal leading-none">
-                  {t('multiAngleStat')}
-                </div>
-                <div className="mt-1.5 text-[11px] tracking-[0.08em] uppercase text-muted-foreground">
-                  {t('views')}
-                </div>
-              </div>
-              <div>
-                <div className="font-serif text-2xl font-normal leading-none">
-                  {t('daily')}
-                </div>
-                <div className="mt-1.5 text-[11px] tracking-[0.08em] uppercase text-muted-foreground">
-                  {t('fresh')}
-                </div>
-              </div>
             </div>
           </div>
 
-          {/* Right Photography-Led Showcase (full 3:4 aspect ratio, no cropping) */}
-          <div className="mx-auto w-full max-w-[460px] lg:ml-auto lg:mr-0 lg:max-w-[440px] xl:max-w-[470px]">
-            <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[10px] bg-studio">
-              <button
-                type="button"
-                aria-label={t('viewFeatured')}
-                onClick={() => onInspectFeatured(featuredProduct)}
-                className="block h-full w-full cursor-pointer"
-              >
-                {activeImage && (
+          {/* Photography Column — above copy on mobile, right 55% on tablet/desktop */}
+          <div className="hero-fade-in order-1 mx-auto w-full max-w-[460px] md:order-2 md:ml-auto md:mr-0 md:max-w-[440px] lg:max-w-[520px] xl:max-w-[560px] 2xl:max-w-[640px]">
+            <Link
+              to={productPath}
+              aria-label={`${t('viewFeatured')}: ${featuredProduct.title}`}
+              className="group block overflow-hidden rounded-[10px] bg-studio focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <div className="relative aspect-[3/4] w-full overflow-hidden">
+                {primaryImage && (
                   <BouquetImage
-                    images={images}
-                    active={activeImage}
+                    images={[primaryImage]}
+                    active={primaryImage}
                     priority
-                    className="h-full w-full object-cover transition-transform duration-300 ease-out hover:scale-[1.02]"
+                    className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                   />
                 )}
-              </button>
-
-              {images.length > 1 && (
-                <div className="absolute inset-x-3 bottom-3.5 flex justify-center">
-                  <Tabs value={angle} onValueChange={onAngleChange}>
-                    <TabsList
-                      style={{ '--angle': images.indexOf(activeImage) }}
-                      aria-label={t('switchFeatured')}
-                    >
-                      {images.map((img) => (
-                        <TabsTrigger key={img.angle} value={img.angle}>
-                          {t(img.angle, img.angle)}
-                        </TabsTrigger>
-                      ))}
-                    </TabsList>
-                  </Tabs>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-3 flex items-baseline justify-between gap-4 px-0.5">
-              <div>
-                <span className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                  {t('featuredBouquet')}
-                </span>
-                <span className="mx-2 text-border">/</span>
-                <button
-                  type="button"
-                  onClick={() => onInspectFeatured(featuredProduct)}
-                  className="font-serif text-[20px] font-normal text-foreground transition-colors duration-150 hover:text-terracotta cursor-pointer"
-                >
-                  {featuredProduct.title}
-                </button>
               </div>
-              <span className="text-[13px] text-muted-foreground">
-                {t('freshDaily')}
-              </span>
+            </Link>
+
+            <div className="mt-3 flex items-center justify-end px-0.5">
+              <Link
+                to={productPath}
+                className="inline-flex items-center gap-1.5 font-serif text-[16px] font-normal text-foreground/85 transition-colors duration-150 hover:text-botanical focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-[17px]"
+              >
+                <span>{featuredProduct.title}</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5"
+                  strokeWidth={1.5}
+                />
+              </Link>
             </div>
           </div>
         </div>

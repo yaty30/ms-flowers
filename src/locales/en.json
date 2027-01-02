@@ -19,6 +19,13 @@
   "flowerCare": "Floral Care Guide",
   "close": "Close",
   "closeDrawer": "Close drawer",
+  "heroCampaign": {
+    "eyebrow": "LA COLLECTION GALERIE",
+    "headlineLine1": "Where art",
+    "headlineLine2": "comes into bloom.",
+    "description": "Inspired by timeless masterpieces, thoughtfully translated into flowers.",
+    "cta": "Explore the collection"
+  },
   "handwrapped": "Hand-Wrapped Studio Florals",
   "headline": "Seasonal bouquets,",
   "emphasis": "hand-tied.",
@@ -61,6 +68,11 @@
   "applyFilters": "View Results",
   "applyFiltersWithCount": "View {{count}} bouquets",
   "resultsCount": "{{count}} bouquets",
+  "showingCount": "Showing {{shown}} of {{total}} bouquets",
+  "allShown": "Showing all {{total}} bouquets",
+  "loadMore": "Load More",
+  "loadingMore": "Loading more...",
+  "backToTop": "Back to top",
   "clearAllFilters": "Clear all",
   "perBouquetDates": "Per-bouquet dates",
   "la-collection-galerie": "La Collection Galerie",
@@ -365,17 +377,183 @@
     }
   },
   "addons": {
+    "viewDetails": "View details",
+    "addedShort": "Added",
+    "removeShort": "Remove",
+    "removedToast": "Removed {{name}} from your bag",
+    "selectedSummary": "{{count}} added · +{{amount}}",
+    "specifications": "Details & Specifications",
+    "addToCart": "Add to Cart",
+    "removeFromBag": "Remove from Bag",
+    "galleryLabel": "Product gallery",
+    "specLabels": {
+      "material": "Material",
+      "dimensions": "Dimensions",
+      "fit": "Bouquet Fit",
+      "care": "Care",
+      "finish": "Finish",
+      "includes": "Includes",
+      "notes": "Scent Notes",
+      "weight": "Net Weight",
+      "packaging": "Packaging"
+    },
     "flutedVase": {
       "title": "Fluted Glass Vase",
-      "subtitle": "Hand-blown clear ribbed cylinder (22 cm)"
+      "subtitle": "Hand-blown clear ribbed cylinder (22 cm)",
+      "description": "A slender hand-blown borosilicate glass cylinder defined by fine vertical fluting that catches soft daylight and frames seasonal stems with quiet architectural clarity.",
+      "specs": {
+        "material": "Hand-blown clear borosilicate glass",
+        "dimensions": "Ø 10 cm × 22 cm H",
+        "fit": "Ideal for Standard & Deluxe bouquets",
+        "care": "Hand wash gently with warm soapy water"
+      }
     },
     "waxCard": {
       "title": "Wax-Seal Linen Card",
-      "subtitle": "Cotton cardstock with hand-stamped botanical seal"
+      "subtitle": "Cotton cardstock with hand-stamped botanical seal",
+      "description": "An heirloom keepsake greeting card crafted from heavyweight deckle-edge cotton cardstock, paired with a textured blush-linen envelope closed with a hand-stamped botanical wax seal.",
+      "specs": {
+        "material": "350 gsm cotton rag cardstock & natural sealing wax",
+        "dimensions": "10.5 cm × 14.8 cm (A6 folded)",
+        "finish": "Blind botanical debossing & hand-stamped wax seal",
+        "includes": "Matching textured envelope & message printing"
+      }
     },
     "soyCandle": {
       "title": "White Tea & Fig Candle",
-      "subtitle": "Small-batch 180 g botanical soy candle"
+      "subtitle": "Small-batch 180 g botanical soy candle",
+      "description": "Hand-poured in small batches into a frosted glass vessel, blending sun-warmed black fig, crushed green leaves, and delicate white tea—presented in a ribbon-tied MS Flowers gift box.",
+      "specs": {
+        "notes": "Black fig, crisp white tea & soft cedarwood",
+        "material": "100% natural soy wax, cotton wick, frosted glass",
+        "weight": "180 g (approx. 38–42 hours burn time)",
+        "packaging": "Signature ribbon-tied studio gift box"
+      }
+    }
+  },
+  "aboutPage": {
+    "eyebrow": "OUR ATELIER",
+    "headline": "Thoughtfully crafted flowers for life’s meaningful moments.",
+    "lead": "MS Flowers is an independent floral studio shaped by restraint, proportion, and seasonal colour—composing quiet, poetic bouquets for moments worth keeping.",
+    "photoAlt": "MS Flowers hand-wrapped bouquet and studio packaging details",
+    "philosophyEyebrow": "BRAND PHILOSOPHY",
+    "philosophyTitle": "Seasonal, unhurried, and restrained",
+    "philosophyBody1": "Every bouquet is sourced fresh to order from the best seasonal stems available. Rather than crowding arrangements with excessive ornament, we honour the natural line and movement of each bloom.",
+    "philosophyBody2": "From stem pairing to the fold of our matte wrapping papers, every piece is hand-tied in our studio so the moment of unboxing feels calm and personal.",
+    "craftEyebrow": "AESTHETIC & CRAFT",
+    "craftTitle": "Where fine art meets contemporary floristry",
+    "craftBody1": "Alongside our signature seasonal range, The Bouquets, we compose La Collection Galerie—translating the light, brushwork, and palettes of Monet, Van Gogh, Klimt, Renoir, and Hokusai into living floral arrangements.",
+    "craftBody2": "Each arrangement arrives with a complimentary greeting card and practical care notes so your blooms stay luminous long after delivery.",
+    "collectionsEyebrow": "EXPLORE THE ATELIER",
+    "collectionsTitle": "Find the right arrangement for your next occasion",
+    "collectionsBody": "Browse our seasonal bouquets and museum-inspired series, or reach out to discuss a bespoke floral piece.",
+    "exploreCta": "Explore Collection"
+  },
+  "contactPage": {
+    "navLabel": "Contact Us",
+    "eyebrow": "CONTACT",
+    "title": "Get in touch with the studio",
+    "subtitle": "We welcome enquiries for bespoke bouquets, intimate events, brand collaborations, and existing orders.",
+    "photoAlt": "MS Flowers personalised stationery and wax-seal greeting card",
+    "hoursTitle": "Made to Order",
+    "hoursDetail": "Our studio operates by appointment, sourcing fresh stems and hand-tying each arrangement to order.",
+    "studioTitle": "Studio Collection",
+    "studioDetail": "Both dedicated local delivery and scheduled studio collection are available. Collection details are shared upon order confirmation.",
+    "bespokeTitle": "Bespoke & Advance Orders",
+    "bespokeDetail": "Standard bouquets can be booked {{min}} to {{max}} days in advance. For custom palettes or event florals, please reach out early.",
+    "viewFaqs": "Browse Frequently Asked Questions",
+    "formTitle": "Send an Enquiry",
+    "formIntro": "Share your preferred date, palette, or question and we will get back to you shortly.",
+    "fieldName": "Name",
+    "placeholderName": "Your name",
+    "fieldEmail": "Email",
+    "placeholderEmail": "name@example.com",
+    "fieldPhone": "Phone / WhatsApp (optional)",
+    "placeholderPhone": "e.g. +852 6621 0833",
+    "fieldMessage": "Message",
+    "placeholderMessage": "Tell us about your occasion, preferred delivery date, colour palette, or questions...",
+    "submit": "Send Enquiry",
+    "sending": "Sending...",
+    "errorName": "Please enter your name.",
+    "errorEmail": "Please enter a valid email address.",
+    "errorMessage": "Please enter a message of at least 6 characters.",
+    "errorSubmit": "Unable to send your message right now. Please try again.",
+    "sentToast": "Enquiry received. We will reply shortly.",
+    "sentInline": "Thank you for reaching out. Our studio will respond within 1–2 business days.",
+    "previewToast": "Preview mode: the contact form is not yet connected to a live studio inbox.",
+    "previewInline": "This enquiry form is currently in preview mode and is not connected to a live backend yet."
+  },
+  "faqPage": {
+    "navLabel": "FAQs",
+    "eyebrow": "FREQUENTLY ASKED QUESTIONS",
+    "title": "Frequently Asked Questions",
+    "subtitle": "Everything you need to know about ordering, delivery, studio collection, and caring for your flowers.",
+    "stillNeedHelpTitle": "Still have a question?",
+    "stillNeedHelpBody": "If you are planning a bespoke gift or have a specific request, our studio is happy to help.",
+    "sections": {
+      "ordering": {
+        "title": "Ordering & Bespoke",
+        "items": {
+          "leadTime": {
+            "q": "How far in advance should I place an order?",
+            "a": "Because every bouquet is sourced fresh to order, online orders can be scheduled 4 to 30 days in advance. You can select your preferred delivery or collection date directly on the product page or in your bag."
+          },
+          "sizes": {
+            "q": "What is the difference between Standard and Deluxe?",
+            "a": "Standard matches the balanced proportions shown in our studio photography. Deluxe adds approximately 35% more stems while preserving the same palette and silhouette—ideal for anniversaries and milestone celebrations."
+          },
+          "greetingCard": {
+            "q": "Is a greeting card included, and how does the wax-seal card differ?",
+            "a": "Every bouquet includes a complimentary studio card, either printed with your message or left blank. If you would like an elevated keepsake, you can add our Wax-Seal Linen Card crafted from cotton cardstock with a hand-stamped botanical seal."
+          },
+          "customOrder": {
+            "q": "Do you accept bespoke or event floral requests?",
+            "a": "Yes. Please write to us via our Contact page with your occasion, preferred colour palette, date, and budget, and our florists will suggest a tailored seasonal composition."
+          }
+        }
+      },
+      "delivery": {
+        "title": "Delivery & Collection",
+        "items": {
+          "fees": {
+            "q": "How are local delivery fees calculated?",
+            "a": "Dedicated local delivery is HK$95, and orders of HK$1,200 or more qualify for complimentary local delivery. Studio collection is always free of charge."
+          },
+          "timeSlots": {
+            "q": "Can I choose a delivery time slot?",
+            "a": "Yes. When configuring delivery in your shopping bag, you can choose between Morning (10:00–13:00), Afternoon (13:00–17:00), or Evening (17:00–20:00)."
+          },
+          "pickup": {
+            "q": "How does studio collection work?",
+            "a": "Select Studio Collection in your shopping bag and choose your date and time window. Your bouquet will be freshly prepared with protective wrapping ready for easy transport."
+          },
+          "changes": {
+            "q": "Can I update my delivery date or card message after ordering?",
+            "a": "Because stems are reserved ahead of time, please contact us as early as possible with your order reference if you need to adjust your delivery date, recipient details, or card note."
+          }
+        }
+      },
+      "care": {
+        "title": "Flower Care & Quality",
+        "items": {
+          "lifespan": {
+            "q": "How long will my fresh bouquet last?",
+            "a": "Depending on flower varieties and room temperature, most seasonal bouquets stay fresh for 5 to 7 days or longer with regular care."
+          },
+          "variation": {
+            "q": "Will my bouquet look identical to the website photographs?",
+            "a": "Fresh flowers are natural, living materials whose open stage and tone vary subtly with the season. If a specific stem is unavailable, our florists thoughtfully substitute an equivalent seasonal bloom while keeping the overall palette and silhouette faithful."
+          },
+          "careTips": {
+            "q": "How should I care for my flowers once they arrive?",
+            "a": "Unwrap the hydration pack, trim stems at a 45° angle by about 2 cm, remove any leaves below the waterline, keep the vase away from direct sunlight, and refresh the water daily."
+          },
+          "tracking": {
+            "q": "How can I track my order?",
+            "a": "Visit our Track Order page at any time and enter your order number (for example MS-2027-XXXX) to view preparation and delivery progress."
+          }
+        }
+      }
     }
   }
 }

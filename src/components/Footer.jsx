@@ -185,9 +185,33 @@ export default function Footer() {
           </MobileFooterSection>
 
           <MobileFooterSection title={t('footerServiceTitle')}>
-            <ul className="space-y-2 text-[13.5px] leading-[1.65] text-muted-foreground">
-              <li>{t('pickup')}</li>
-              <li>{t('deliveryLeadTimeNote')}</li>
+            <ul className="space-y-2 text-[14px] leading-[1.65] text-muted-foreground">
+              <li>
+                <Link
+                  to="/about"
+                  className="inline-flex min-h-[36px] items-center text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {t('about')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/faqs"
+                  className="inline-flex min-h-[36px] items-center text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {t('faqPage.navLabel')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  className="inline-flex min-h-[36px] items-center text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {t('contactPage.navLabel')}
+                </Link>
+              </li>
+              <li className="pt-1 text-[13px]">{t('pickup')}</li>
+              <li className="text-[13px]">{t('deliveryLeadTimeNote')}</li>
             </ul>
           </MobileFooterSection>
 
@@ -269,13 +293,37 @@ export default function Footer() {
             <ul className="space-y-2.5 text-[14px] leading-[1.7] text-muted-foreground">
               <li>
                 <Link
+                  to="/about"
+                  className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                >
+                  {t('about')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/faqs"
+                  className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                >
+                  {t('faqPage.navLabel')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                >
+                  {t('contactPage.navLabel')}
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/track-order"
                   className="font-medium text-foreground underline-offset-4 transition-colors duration-150 hover:text-terracotta hover:underline"
                 >
                   {t('trackOrder')}
                 </Link>
               </li>
-              <li>{t('pickup')}</li>
+              <li className="pt-1 text-[13px]">{t('pickup')}</li>
               <li className="text-[13px]">{t('deliveryLeadTimeNote')}</li>
             </ul>
           </div>

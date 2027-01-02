@@ -19,6 +19,13 @@
   "flowerCare": "鲜花养护指南",
   "close": "关闭",
   "closeDrawer": "关闭侧栏",
+  "heroCampaign": {
+    "eyebrow": "LA COLLECTION GALERIE · 美术馆系列",
+    "headlineLine1": "让名画，",
+    "headlineLine2": "在花间绽放。",
+    "description": "汲取经典画作的色彩与意境，以花艺重新演绎。",
+    "cta": "探索美术馆系列"
+  },
   "handwrapped": "工作室手工包装",
   "headline": "时令鲜花，",
   "emphasis": "用心手绑。",
@@ -61,6 +68,11 @@
   "applyFilters": "查看结果",
   "applyFiltersWithCount": "查看 {{count}} 件作品",
   "resultsCount": "{{count}} 件作品",
+  "showingCount": "已显示 {{shown}} / {{total}} 款花束",
+  "allShown": "已显示全部 {{total}} 款花束",
+  "loadMore": "加载更多",
+  "loadingMore": "正在加载…",
+  "backToTop": "返回顶部",
   "clearAllFilters": "重置全部",
   "perBouquetDates": "按各花束指定日期",
   "la-collection-galerie": "La Collection Galerie · 美术馆系列",
@@ -365,17 +377,58 @@
     }
   },
   "addons": {
+    "viewDetails": "查看详情",
+    "addedShort": "已选",
+    "removeShort": "移除",
+    "removedToast": "已将「{{name}}」移出购物袋",
+    "selectedSummary": "已加购 {{count}} 件 · +{{amount}}",
+    "specifications": "材质与规格",
+    "addToCart": "加入购物车",
+    "removeFromBag": "从购物袋移除",
+    "galleryLabel": "商品图集",
+    "specLabels": {
+      "material": "材质",
+      "dimensions": "尺寸",
+      "fit": "适用花束",
+      "care": "保养方式",
+      "finish": "工艺细节",
+      "includes": "随附内容",
+      "notes": "香调",
+      "weight": "净重与燃烧时长",
+      "packaging": "礼盒包装"
+    },
     "flutedVase": {
       "title": "竖纹透明玻璃花瓶",
-      "subtitle": "手工吹制直筒玻璃花瓶（高 22 厘米）"
+      "subtitle": "手工吹制直筒玻璃花瓶（高 22 厘米）",
+      "description": "修长利落的手工吹制高硼硅玻璃直筒花瓶，细密竖纹折射自然柔和光影，为当季花茎勾勒克制而通透的居家轮廓。",
+      "specs": {
+        "material": "手工吹制透明高硼硅玻璃",
+        "dimensions": "直径 10 厘米 × 高 22 厘米",
+        "fit": "适配标准版及豪华版花束",
+        "care": "建议以温水轻柔手洗并自然晾干"
+      }
     },
     "waxCard": {
       "title": "火漆印章棉纸贺卡",
-      "subtitle": "进口棉卡纸配手工植物火漆封蜡"
+      "subtitle": "进口棉卡纸配手工植物火漆封蜡",
+      "description": "甄选厚磅手撕毛边纯棉卡纸，配以柔和肌理信封与手工压印植物火漆封蜡，让字句化作值得珍藏的礼遇信物。",
+      "specs": {
+        "material": "350 克纯棉艺术卡纸与天然植物火漆蜡",
+        "dimensions": "10.5 厘米 × 14.8 厘米（A6 对折）",
+        "finish": "植物无墨盲压与手工火漆封蜡",
+        "includes": "同色肌理信封及免费代印祝福语"
+      }
     },
     "soyCandle": {
       "title": "白茶无花果香薰蜡烛",
-      "subtitle": "小批量手作 180 克天然大豆蜡"
+      "subtitle": "小批量手作 180 克天然大豆蜡",
+      "description": "小批量手工浇注于磨砂玻璃杯中，融合暖阳黑无花果、青绿叶香与清雅白茶尾韵，附 MS Flowers 丝带定制礼盒。",
+      "specs": {
+        "notes": "黑无花果、清冽白茶与柔和雪松",
+        "material": "100% 天然植物大豆蜡、纯棉烛芯、磨砂玻璃杯",
+        "weight": "180 克（约可燃烧 38–42 小时）",
+        "packaging": "工作室标志性丝带礼盒装"
+      }
     }
   },
   "products": {
@@ -514,6 +567,21 @@
         "新鲜银叶尤加利"
       ]
     },
+    "blush-reverie": {
+      "title": "柔粉恋曲",
+      "subtitle": "柔粉玫瑰与白色紫罗兰",
+      "badge": "新品",
+      "wrapping": "浅粉哑光层叠包装纸、象牙白内衬纸与轻透欧根纱缎带",
+      "description": "丝绒般柔和的淡粉玫瑰配以芬芳白色紫罗兰花穗、轻盈白色满天星与细致尤加利叶，裹以立体柔粉哑光纸并束上轻透米白欧根纱缎带。",
+      "meaning": "柔粉玫瑰诉说温柔爱慕与甜美优雅，白色紫罗兰寓意长久幸福，满天星则象征细水长流的真挚守候。",
+      "occasions": ["浪漫纪念日与真挚告白", "甜美生日与亲友小聚", "日常心意与温柔惊喜"],
+      "stems": [
+        "柔和淡粉玫瑰",
+        "芬芳白色紫罗兰花穗",
+        "白色满天星",
+        "新鲜尤加利与轻盈情人草"
+      ]
+    },
     "water-lilies": {
       "title": "睡莲 · Water Lilies",
       "subtitle": "灵感源自克劳德·莫奈",
@@ -593,6 +661,131 @@
       "meaning": "灵感源自烛光沙龙夜曲——微光白芍药与深邃酒红绣球交织出沉静优雅、深情而诗意的浪漫。",
       "occasions": ["烛光纪念日与浪漫晚宴", "音乐会演奏与雅致赠礼", "格调非凡的里程碑生日"],
       "stems": ["象牙白芍药与白洋桔梗", "香槟粉庭园玫瑰", "深酒红梅子色绣球", "浅粉落新妇、满天星与尤加利叶"]
+    }
+  },
+  "aboutPage": {
+    "eyebrow": "OUR ATELIER · 关于 MS FLOWERS",
+    "headline": "以花艺诠释生活中的美好时刻。",
+    "lead": "MS Flowers 是一间独立手作花艺工作室。我们以留白、比例与时令色彩为语言，为每一个值得铭记的日子创作静谧而富诗意的花束。",
+    "photoAlt": "MS Flowers 手作花束与工作室包装细节",
+    "philosophyEyebrow": "BRAND PHILOSOPHY",
+    "philosophyTitle": "顺应花季，克制而温柔",
+    "philosophyBody1": "每一束花皆按订单新鲜采购，挑选当季状态最饱满的花材。我们不追求过度堆叠的装饰，而是尊重每枝花自然舒展的线条与呼吸感。",
+    "philosophyBody2": "从选花、配叶到哑光画纸的折叠角度，皆由花艺师亲手完成，让收花人拆开的一刻感受细腻的仪式感。",
+    "craftEyebrow": "AESTHETIC & CRAFT",
+    "craftTitle": "当经典画作遇见当代花艺",
+    "craftBody1": "除了日常时令系列「The Bouquets」，我们亦创作「La Collection Galerie · 美术馆系列」，将莫奈、梵高、克林姆、雷诺阿与葛饰北斋笔下的光影与色调转化为立体花束。",
+    "craftBody2": "每束作品均附赠专属心意卡与清晰养护建议，让花朵在送达后依然延续优雅花期。",
+    "collectionsEyebrow": "EXPLORE THE ATELIER",
+    "collectionsTitle": "为下一份心意，挑选一束恰如其分的花",
+    "collectionsBody": "浏览我们的手作时令花束与美术馆系列，或联系工作室商讨定制花艺设计。",
+    "exploreCta": "浏览花束系列"
+  },
+  "contactPage": {
+    "navLabel": "联系我们",
+    "eyebrow": "CONTACT · 联系我们",
+    "title": "与工作室对话",
+    "subtitle": "欢迎咨询定制花束、婚礼与品牌活动花艺设计，或任何订单相关问题。",
+    "photoAlt": "MS Flowers 手作心意卡与工作室文具",
+    "hoursTitle": "预约与制作时间",
+    "hoursDetail": "工作室采用预约制作制，所有花束均按订单新鲜采购花材与手工绑制。",
+    "studioTitle": "工作室自取",
+    "studioDetail": "我们提供本地专人配送及预约制工作室自取；确认订单后将提供详细自取指引。",
+    "bespokeTitle": "定制与提前预订",
+    "bespokeDetail": "标准花束需提前 {{min}} 至 {{max}} 日预订；如有特别花材或活动布置需求，欢迎提早留言洽询。",
+    "viewFaqs": "先查看常见问题",
+    "formTitle": "发送咨询",
+    "formIntro": "请留下您的联系方式与花艺构想，我们会尽快回复。",
+    "fieldName": "姓名",
+    "placeholderName": "您的称呼",
+    "fieldEmail": "电子邮箱",
+    "placeholderEmail": "name@example.com",
+    "fieldPhone": "联系电话 / WhatsApp（选填）",
+    "placeholderPhone": "例如 6621 0833",
+    "fieldMessage": "咨询内容",
+    "placeholderMessage": "请分享预计送达日期、偏好的色系或花材、以及预算范围…",
+    "submit": "发送咨询",
+    "sending": "发送中…",
+    "errorName": "请输入您的姓名。",
+    "errorEmail": "请输入有效的电子邮箱。",
+    "errorMessage": "请输入至少 6 个字的咨询内容。",
+    "errorSubmit": "发送失败，请稍后再试。",
+    "sentToast": "已收到您的咨询，我们会尽快回复。",
+    "sentInline": "感谢您的咨询，我们将在 1 至 2 个工作日内通过邮件或电话与您联系。",
+    "previewToast": "当前为预览模式，咨询表单尚未连接至工作室收件系统。",
+    "previewInline": "此表单当前为展示预览模式，尚未连接至正式后端收件服务。"
+  },
+  "faqPage": {
+    "navLabel": "常见问题",
+    "eyebrow": "FREQUENTLY ASKED QUESTIONS · 常见问题",
+    "title": "常见问题",
+    "subtitle": "关于花束预订、配送安排与鲜花养护的实用说明，助您安心选购每一份花礼。",
+    "stillNeedHelpTitle": "仍有其他问题？",
+    "stillNeedHelpBody": "如您正在筹备特别场合或需要定制配色建议，欢迎随时与我们联系。",
+    "sections": {
+      "ordering": {
+        "title": "订购与定制",
+        "items": {
+          "leadTime": {
+            "q": "需要提前多久预订花束？",
+            "a": "为确保每束花材均为当季新鲜采购并留有充足制作时间，线上订单需提前 4 至 30 日预订。您可以在商品页或购物袋中直接选择期望的送达或自取日期。"
+          },
+          "sizes": {
+            "q": "标准版与豪华版有什么区别？",
+            "a": "标准版如商品展示图所示，比例优雅均衡；豪华版会在原有配色与层次基础上增加约 35% 花量，整体更饱满大气，特别适合周年纪念或重要庆贺场合。"
+          },
+          "greetingCard": {
+            "q": "订单是否附赠心意卡？与火漆印章心意卡有何区别？",
+            "a": "每束花均免费附赠一张简约心意卡，可选择由我们代印祝福语或留白亲手书写。如需更具仪式感的质感，您亦可在加购礼品中升级「火漆印章棉质心意卡」，采用厚磅棉纸并配以手工植物火漆封蜡。"
+          },
+          "customOrder": {
+            "q": "可以定制专属配色或活动花艺吗？",
+            "a": "可以。欢迎通过「联系我们」页面分享您的送花场合、喜爱色调、预计日期与预算，花艺师会为您建议合适的时令花材方案。"
+          }
+        }
+      },
+      "delivery": {
+        "title": "配送与自取",
+        "items": {
+          "fees": {
+            "q": "本地配送费用如何计算？",
+            "a": "本地专人配送费用为 HK$95；单笔订单满 HK$1,200 即可享免费本地配送。选择工作室自取则无需支付运费。"
+          },
+          "timeSlots": {
+            "q": "可以指定送达时段吗？",
+            "a": "可以。在购物袋设置配送资料时，您可从上午（10:00–13:00）、下午（13:00–17:00）或傍晚（17:00–20:00）三个时段中选择最合适的收花时间。"
+          },
+          "pickup": {
+            "q": "如何安排工作室自取？",
+            "a": "在购物袋选择「工作室自取」并选定日期与时段即可。花束备妥后，我们会在预订时段为您准备好保护包装，方便携带。"
+          },
+          "changes": {
+            "q": "下单后可以更改送达日期或心意卡内容吗？",
+            "a": "由于花材需提前向花市预订，如需更改送达日期、收件信息或心意卡文字，请尽早通过「联系我们」页面通知我们，并附上订单编号。"
+          }
+        }
+      },
+      "care": {
+        "title": "鲜花养护与品质",
+        "items": {
+          "lifespan": {
+            "q": "鲜花一般可以观赏多久？",
+            "a": "视花材品种与室内环境温度而定，大多数时令花束在妥善养护下可维持约 5 至 7 日甚至更长时间。"
+          },
+          "variation": {
+            "q": "收到的实物会与网站照片完全一样吗？",
+            "a": "每朵鲜花都是独一无二的自然生命，花形、开放度与色泽会随季节略有差异。如遇个别花材短缺，花艺师会以同等价值及相近色调的时令花材替代，同时保留花束原有的整体美感与比例。"
+          },
+          "careTips": {
+            "q": "收到花束后应如何保养？",
+            "a": "建议拆开保湿包装后，以洁净花剪将花茎斜剪约 2 厘米，清除浸入水面的叶片，置于阴凉通风处并避免阳光直射，同时每日更换清水。"
+          },
+          "tracking": {
+            "q": "如何查询我的订单状态？",
+            "a": "您可以随时前往「订单追踪」页面，输入订单编号（例如 MS-2027-XXXX）查看最新制作与配送进度。"
+          }
+        }
+      }
     }
   }
 }

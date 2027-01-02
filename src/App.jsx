@@ -12,6 +12,7 @@ import {
   AlertCircle,
   Flower2,
   Heart,
+  Loader2,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -22,6 +23,7 @@ import { applyAvailabilityScenario } from '@/lib/availability';
 import { searchProducts } from '@/lib/search';
 import { usePageMeta } from '@/lib/seo';
 import { getPopulatedCollections } from '@/data/bouquets';
+import { HERO_CAMPAIGN, resolveHeroProduct } from '@/config/heroCampaign';
 import {
   getInitialProducts,
   getProducts,
@@ -42,10 +44,16 @@ import ServiceTrustStrip from '@/components/ServiceTrustStrip';
 import SearchOverlay from '@/components/SearchOverlay';
 import OrderTrackingPage from '@/components/OrderTrackingPage';
 import CartPage from '@/components/CartPage';
+import AboutPage from '@/components/AboutPage';
+import ContactPage from '@/components/ContactPage';
+import FaqPage from '@/components/FaqPage';
 import WelcomeGiftModal from '@/components/WelcomeGiftModal';
 import WelcomeGiftTab from '@/components/WelcomeGiftTab';
+import BackToTopButton from '@/components/BackToTopButton';
 import { useWelcomeGift } from '@/hooks/useWelcomeGift';
 import Footer from '@/components/Footer';
+
+const PRODUCTS_PAGE_SIZE = 6;
 
 const DevScenarioSwitcher = import.meta.env.DEV
   ? React.lazy(() => import('@/components/DevScenarioSwitcher'))
@@ -99,6 +107,10 @@ export default function App() {
     () => getPopulatedCollections(products),
     [products],
   );
+  const heroProduct = useMemo(
+    () => resolveHeroProduct(products, HERO_CAMPAIGN),
+    [products],
+  );
 
   const [savedIds, setSavedIds] = useState(() => {
     try {
@@ -111,6 +123,9 @@ export default function App() {
   const route = useMatch('/products/:handle');
   const isTrackRoute = Boolean(useMatch('/track-order'));
   const isCartRoute = Boolean(useMatch('/cart'));
+  const isAboutRoute = Boolean(useMatch('/about'));
+  const isContactRoute = Boolean(useMatch('/contact'));
+  const isFaqRoute = Boolean(useMatch('/faqs'));
   const location = useLocation();
   const isHome =
     location.pathname === '/' || location.pathname === '/index.html';
@@ -121,6 +136,10 @@ export default function App() {
   );
   const [loaded, setLoaded] = useState(() => !isShopifyConfigured);
   const [preview, setPreview] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(PRODUCTS_PAGE_SIZE);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const loadMoreRef = React.useRef(null);
+  const loadMoreTimerRef = React.useRef(null);
 
   const prevRouteRef = React.useRef({
     key: location.key,
@@ -191,11 +210,23 @@ export default function App() {
       ? `${t('trackOrder')} — MS Flowers`
       : isCartRoute
         ? `${t('yourBag')} — MS Flowers`
-        : `MS Flowers — ${t('studio')}`;
+        : isAboutRoute
+          ? `${t('about')} — MS Flowers`
+          : isContactRoute
+            ? `${t('contactPage.navLabel')} — MS Flowers`
+            : isFaqRoute
+              ? `${t('faqPage.navLabel')} — MS Flowers`
+              : `MS Flowers — ${t('studio')}`;
 
   const pageDescription = selectedProduct
     ? `${selectedProduct.subtitle} — ${selectedProduct.description}`
-    : t('metaDescription');
+    : isAboutRoute
+      ? t('aboutPage.lead')
+      : isContactRoute
+        ? t('contactPage.subtitle')
+        : isFaqRoute
+          ? t('faqPage.subtitle')
+          : t('metaDescription');
 
   usePageMeta({
     title: pageTitle,
@@ -206,6 +237,12 @@ export default function App() {
 
   useEffect(() => {
     setPreview(null);
+    setVisibleCount(PRODUCTS_PAGE_SIZE);
+    setIsLoadingMore(false);
+    if (loadMoreTimerRef.current) {
+      window.clearTimeout(loadMoreTimerRef.current);
+      loadMoreTimerRef.current = null;
+    }
   }, [
     activeCollection,
     activeCategory,
@@ -352,8 +389,62 @@ export default function App() {
     savedIds,
   ]);
 
+  const visibleProducts = useMemo(
+    () => filteredProducts.slice(0, visibleCount),
+    [filteredProducts, visibleCount],
+  );
+  const hasMoreProducts = visibleCount < filteredProducts.length;
+
+  const handleLoadMore = React.useCallback(() => {
+    if (isLoadingMore || !hasMoreProducts) return;
+    setIsLoadingMore(true);
+    loadMoreTimerRef.current = window.setTimeout(() => {
+      setVisibleCount((prev) =>
+        Math.min(prev + PRODUCTS_PAGE_SIZE, filteredProducts.length),
+      );
+      setIsLoadingMore(false);
+      loadMoreTimerRef.current = null;
+    }, 220);
+  }, [isLoadingMore, hasMoreProducts, filteredProducts.length]);
+
+  useEffect(() => {
+    return () => {
+      if (loadMoreTimerRef.current) {
+        window.clearTimeout(loadMoreTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isHome || isCatalogLoading || isCatalogError || !hasMoreProducts) {
+      return undefined;
+    }
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          handleLoadMore();
+        }
+      },
+      { rootMargin: '220px 0px' },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [
+    isHome,
+    isCatalogLoading,
+    isCatalogError,
+    hasMoreProducts,
+    handleLoadMore,
+  ]);
+
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <Navbar
         wishlistCount={savedIds.length}
         showWishlistOnly={showWishlistOnly}
@@ -367,6 +458,7 @@ export default function App() {
         onOpenSearch={() => setSearchOpen(true)}
       />
 
+      <div className="flex-1">
       {route ? (
         <main className="product-route">
           {isCatalogLoading ? (
@@ -458,6 +550,12 @@ export default function App() {
         <OrderTrackingPage products={products} />
       ) : isCartRoute ? (
         <CartPage products={products} />
+      ) : isAboutRoute ? (
+        <AboutPage />
+      ) : isContactRoute ? (
+        <ContactPage />
+      ) : isFaqRoute ? (
+        <FaqPage />
       ) : !isHome ? (
         <main className="page-container py-24 text-center">
           <Flower2 className="mx-auto h-10 w-10 text-muted-foreground" />
@@ -474,11 +572,8 @@ export default function App() {
       ) : (
         <main>
           <Hero
-            featuredProduct={products[0]}
-            productCount={products.length || 6}
-            angle={preview?.source === 'hero' ? preview.angle : undefined}
-            onAngleChange={(angle) => setPreview({ source: 'hero', angle })}
-            onInspectFeatured={inspect}
+            featuredProduct={heroProduct}
+            campaign={HERO_CAMPAIGN}
           />
 
           <section
@@ -653,27 +748,65 @@ export default function App() {
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-x-3.5 gap-y-7 min-[360px]:grid-cols-2 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
-                  {filteredProducts.map((product) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      isSaved={savedIds.includes(product.id)}
-                      onToggleSave={handleToggleSave}
-                      onQuickAdd={(p) =>
-                        addLine({ product: p, variant: p.variants[0] })
-                      }
-                      activeAngle={
-                        preview?.source === product.id
-                          ? preview.angle
-                          : undefined
-                      }
-                      onAngleChange={(angle) =>
-                        setPreview({ source: product.id, angle })
-                      }
-                    />
-                  ))}
-                </div>
+                <>
+                  <div className="grid grid-cols-1 gap-x-3.5 gap-y-7 min-[360px]:grid-cols-2 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
+                    {visibleProducts.map((product) => (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        isSaved={savedIds.includes(product.id)}
+                        onToggleSave={handleToggleSave}
+                        onQuickAdd={(p) =>
+                          addLine({ product: p, variant: p.variants[0] })
+                        }
+                        activeAngle={
+                          preview?.source === product.id
+                            ? preview.angle
+                            : undefined
+                        }
+                        onAngleChange={(angle) =>
+                          setPreview({ source: product.id, angle })
+                        }
+                      />
+                    ))}
+                  </div>
+
+                  {filteredProducts.length > PRODUCTS_PAGE_SIZE && (
+                    <div
+                      ref={loadMoreRef}
+                      className="mt-10 flex flex-col items-center gap-3.5 text-center md:mt-14"
+                    >
+                      <p className="text-[12.5px] tracking-[0.04em] text-muted-foreground">
+                        {hasMoreProducts
+                          ? t('showingCount', {
+                              shown: visibleProducts.length,
+                              total: filteredProducts.length,
+                            })
+                          : t('allShown', {
+                              total: filteredProducts.length,
+                            })}
+                      </p>
+
+                      {hasMoreProducts && (
+                        <Button
+                          variant="outline"
+                          onClick={handleLoadMore}
+                          disabled={isLoadingMore}
+                          className="min-w-[168px]"
+                        >
+                          {isLoadingMore ? (
+                            <>
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              {t('loadingMore')}
+                            </>
+                          ) : (
+                            t('loadMore')
+                          )}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </section>
@@ -683,6 +816,7 @@ export default function App() {
           <ServiceTrustStrip />
         </main>
       )}
+      </div>
 
       <Footer />
       <CartDrawer products={products} />
@@ -707,11 +841,15 @@ export default function App() {
         visible={welcomeGift.showFloatingTab && !route && !isTrackRoute}
         onClick={welcomeGift.openManually}
       />
+      <BackToTopButton
+        hidden={cartOpen || searchOpen || welcomeGift.open}
+        raisedOnMobile={Boolean(route)}
+      />
       {import.meta.env.DEV && DevScenarioSwitcher && (
         <React.Suspense fallback={null}>
           <DevScenarioSwitcher />
         </React.Suspense>
       )}
-    </>
+    </div>
   );
 }

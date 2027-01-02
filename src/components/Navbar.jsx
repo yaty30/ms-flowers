@@ -62,7 +62,7 @@ export default function Navbar({
               {t('trackOrder')}
             </Link>
             <Link
-              to="/#studio"
+              to="/about"
               className="text-[12px] font-medium tracking-[0.1em] uppercase text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
               {t('about')}
@@ -172,11 +172,25 @@ export default function Navbar({
               {t('trackOrder')}
             </Link>
             <Link
-              to="/#studio"
+              to="/about"
               className="rounded-lg px-3 py-3 text-[12px] font-medium uppercase tracking-[0.12em] transition-colors hover:bg-secondary"
               onClick={() => setMobileOpen(false)}
             >
               {t('about')}
+            </Link>
+            <Link
+              to="/faqs"
+              className="rounded-lg px-3 py-3 text-[12px] font-medium uppercase tracking-[0.12em] transition-colors hover:bg-secondary"
+              onClick={() => setMobileOpen(false)}
+            >
+              {t('faqPage.navLabel')}
+            </Link>
+            <Link
+              to="/contact"
+              className="rounded-lg px-3 py-3 text-[12px] font-medium uppercase tracking-[0.12em] transition-colors hover:bg-secondary"
+              onClick={() => setMobileOpen(false)}
+            >
+              {t('contactPage.navLabel')}
             </Link>
             <div className="mt-3 border-t border-border pt-4">
               <LanguagePicker />

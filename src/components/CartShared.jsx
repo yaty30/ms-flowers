@@ -359,7 +359,7 @@ export function ComplementaryGiftsAccordion({
                     <img
                       src={addon.featuredImage.url}
                       alt={addon.title}
-                      className="h-12 w-10 shrink-0 rounded-[5px] bg-studio object-cover"
+                      className="h-12 w-12 shrink-0 rounded-[6px] border border-border/60 bg-studio object-cover"
                     />
                   ) : (
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[6px] bg-secondary/80 text-botanical">

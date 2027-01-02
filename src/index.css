@@ -239,6 +239,18 @@ body:has(.product-route) [data-sonner-toaster] {
   .welcome-fade {
     animation: welcome-fade 220ms ease-out;
   }
+  .addon-quickview-overlay[data-state="open"] {
+    animation: shade-in 200ms ease-out;
+  }
+  .addon-quickview-overlay[data-state="closed"] {
+    animation: shade-out 160ms ease-in forwards;
+  }
+  .addon-quickview-dialog[data-state="open"] {
+    animation: detail-in 230ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .addon-quickview-dialog[data-state="closed"] {
+    animation: detail-out 160ms ease-in forwards;
+  }
 }
 @media (min-width: 768px) {
   .product-detail-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; }
@@ -256,4 +268,5 @@ body:has(.product-route) [data-sonner-toaster] {
 }
 @media (prefers-reduced-motion: no-preference) {
   .product-detail-grid { animation: shade-in 300ms ease-out; }
+  .hero-fade-in { animation: welcome-in 360ms cubic-bezier(.22, 1, .36, 1) both; }
 }

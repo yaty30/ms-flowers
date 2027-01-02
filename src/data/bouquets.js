@@ -353,6 +353,40 @@ export const BOUQUETS = [
     },
   },
   {
+    id: 'blush-reverie',
+    name: 'Blush Reverie',
+    subtitle: 'Soft Pink Roses & White Stock',
+    price: 640,
+    deluxePrice: 880,
+    category: 'blush-peach',
+    occasionIds: ['romantic', 'birthday', 'everyday'],
+    tags: ['Romantic', 'New'],
+    badge: 'New Arrival',
+    palette: ['#F5CDD6', '#FAF7F2', '#F7D5DC', '#7E8C7D'],
+    dimensions: '38 cm W × 52 cm H',
+    wrapping: 'Layered pastel blush matte paper with ivory inner sheet & sheer organza ribbon',
+    description:
+      'Velvety pale blush roses paired with tall fragrant white stock spires, clouds of white baby’s breath, and delicate eucalyptus, wrapped in sculpted pastel pink matte paper and sheer ivory organza ribbon.',
+    meaning:
+      'Soft pink roses convey gentle admiration, sweetness, and grace, paired with white stock for lasting happiness and baby’s breath for timeless devotion.',
+    occasions: [
+      'Romantic anniversaries & heartfelt confessions',
+      'Sweet birthdays & intimate celebrations',
+      'Thoughtful everyday gestures of affection',
+    ],
+    stems: [
+      'Soft Blush Pink Roses',
+      'Fragrant White Stock Spires',
+      'White Baby’s Breath (Gypsophila)',
+      'Fresh Eucalyptus & Airy Limonium',
+    ],
+    images: {
+      front: '/images/bouquets/blush-reverie/front.jpg',
+      side: '/images/bouquets/blush-reverie/side.jpg',
+      back: '/images/bouquets/blush-reverie/back.jpg',
+    },
+  },
+  {
     id: 'water-lilies',
     name: 'Water Lilies',
     subtitle: 'Inspired by Claude Monet',

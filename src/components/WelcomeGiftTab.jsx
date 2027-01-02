@@ -1,25 +1,58 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Gift } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function WelcomeGiftTab({ visible, onClick }) {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   const [footerVisible, setFooterVisible] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
 
   useEffect(() => {
-    const footer = document.getElementById('studio');
-    if (!footer || typeof IntersectionObserver === 'undefined') return undefined;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setFooterVisible(entry.isIntersecting),
-      { threshold: 0.05 },
-    );
-    observer.observe(footer);
-    return () => observer.disconnect();
+    if (typeof window === 'undefined') return undefined;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
   }, []);
 
-  const show = visible && !footerVisible;
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+
+    const footer = document.getElementById('studio');
+    const hero = document.getElementById('top');
+    const observers = [];
+
+    if (footer) {
+      const footerObserver = new IntersectionObserver(
+        ([entry]) => setFooterVisible(entry.isIntersecting),
+        { threshold: 0.05 },
+      );
+      footerObserver.observe(footer);
+      observers.push(footerObserver);
+    }
+
+    if (hero) {
+      const heroObserver = new IntersectionObserver(
+        ([entry]) => setHeroVisible(entry.isIntersecting),
+        { threshold: 0.15 },
+      );
+      heroObserver.observe(hero);
+      observers.push(heroObserver);
+    } else {
+      setHeroVisible(false);
+    }
+
+    return () => observers.forEach((obs) => obs.disconnect());
+  }, [pathname]);
+
+  const show = visible && !footerVisible && !(isMobile && heroVisible);
 
   return (
     <button
