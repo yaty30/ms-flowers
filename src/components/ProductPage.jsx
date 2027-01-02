@@ -32,7 +32,14 @@ import { RadioGroup, RadioGroupCard } from '@/components/ui/radio-group';
 import { DeliveryDatePicker } from '@/components/ui/date-picker';
 import { Link } from 'react-router-dom';
 import { useCart } from '@/context/CartContext';
+import { useDevScenarios } from '@/context/DevScenarioContext';
 import { ADD_ONS, localizeAddon } from '@/data/addons';
+import { getProductAvailability } from '@/lib/availability';
+import {
+  findNextAvailableDeliveryDate,
+  formatDeliveryDate,
+  getDeliveryDateStatus,
+} from '@/lib/deliveryDates';
 import { formatMoney } from '@/lib/commerce';
 import { cn } from '@/lib/utils';
 
@@ -86,15 +93,21 @@ export default function ProductPage({
   onToggleSave,
   onAddToCart,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { fulfillment, setFulfillment } = useCart();
+  const { scenarios } = useDevScenarios();
   const images = product?.images || [];
   const variants = product?.variants || [];
+  const availability = getProductAvailability(product);
+  const firstAvailableVariant =
+    variants.find((v) => v.availableForSale !== false) || variants[0];
 
   const firstAngle =
     images.find((image) => image.angle === 'front')?.angle || images[0]?.angle;
   const [angle, setAngle] = useState(firstAngle);
-  const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id);
+  const [selectedVariantId, setSelectedVariantId] = useState(
+    firstAvailableVariant?.id,
+  );
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [cardOption, setCardOption] = useState('blank');
   const [cardTo, setCardTo] = useState('');
@@ -175,6 +188,27 @@ export default function ProductPage({
     images.find((i) => i.angle === angle) || product.featuredImage;
   const activeVariant =
     variants.find((v) => v.id === selectedVariantId) || variants[0];
+  const isProductUnavailable = availability !== 'available';
+  const isSelectedVariantUnavailable =
+    isProductUnavailable || activeVariant?.availableForSale === false;
+
+  const dateStatus = getDeliveryDateStatus(
+    fulfillment.date,
+    fulfillment.method,
+    scenarios.delivery,
+    new Date(),
+    fulfillment.date,
+  );
+  const isDateUnavailable = dateStatus !== 'available';
+  const suggestedNextDate = isDateUnavailable
+    ? findNextAvailableDeliveryDate(
+        fulfillment.date,
+        fulfillment.method,
+        scenarios.delivery,
+        new Date(),
+        fulfillment.date,
+      )
+    : null;
 
   const handleTouchStart = (e) => {
     if (e.touches.length !== 1) {
@@ -327,9 +361,16 @@ export default function ProductPage({
           <div>
             <Badge
               variant="sage"
-              className="mb-3 text-[11px] uppercase tracking-[0.1em]"
+              className={cn(
+                'mb-3 text-[11px] uppercase tracking-[0.1em]',
+                isProductUnavailable && 'bg-foreground/85 text-background',
+              )}
             >
-              {product.metafields.badge}
+              {availability === 'temporarily_unavailable'
+                ? t('states.temporarilyUnavailable')
+                : availability === 'sold_out'
+                  ? t('states.soldOut')
+                  : product.metafields.badge}
             </Badge>
             <h1 className="font-serif text-[36px] font-normal leading-[1.1] tracking-[-0.01em] lg:text-[44px]">
               {product.title}
@@ -366,21 +407,30 @@ export default function ProductPage({
               onValueChange={setSelectedVariantId}
               className="grid-cols-2"
             >
-              {variants.map((variant) => (
-                <RadioGroupCard key={variant.id} value={variant.id}>
-                  <div className="flex flex-wrap items-center justify-between gap-1 text-[14px] font-medium">
-                    <span>{variant.title}</span>
-                    <span className="tabular-nums">
-                      {formatMoney(variant.price)}
-                    </span>
-                  </div>
-                  {variant.subtitle && (
-                    <div className="mt-0.5 text-[12px] text-muted-foreground">
-                      {variant.subtitle}
+              {variants.map((variant) => {
+                const variantUnavailable = variant.availableForSale === false;
+                return (
+                  <RadioGroupCard
+                    key={variant.id}
+                    value={variant.id}
+                    disabled={variantUnavailable}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-[14px] font-medium">
+                      <span>{variant.title}</span>
+                      <span className="tabular-nums">
+                        {variantUnavailable
+                          ? t('states.variantUnavailable')
+                          : formatMoney(variant.price)}
+                      </span>
                     </div>
-                  )}
-                </RadioGroupCard>
-              ))}
+                    {variant.subtitle && (
+                      <div className="mt-0.5 text-[12px] text-muted-foreground">
+                        {variant.subtitle}
+                      </div>
+                    )}
+                  </RadioGroupCard>
+                );
+              })}
             </RadioGroup>
 
             {/* Collapsible Botanical Size Comparison Guide */}
@@ -467,11 +517,37 @@ export default function ProductPage({
             <DeliveryDatePicker
               id="pdp-delivery-date"
               value={fulfillment.date}
+              method={fulfillment.method}
+              hasError={isDateUnavailable}
               onChange={(nextDate) => setFulfillment({ date: nextDate })}
             />
-            <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
-              {t('deliveryLeadTimeNote')}
-            </p>
+            {isDateUnavailable ? (
+              <div
+                role="alert"
+                className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[#A34B3F]/30 bg-[#A34B3F]/5 px-3 py-2 text-[12px] text-[#8E3C31]"
+              >
+                <span>
+                  {dateStatus === 'closed'
+                    ? t('states.dateClosed')
+                    : t('states.dateFullyBooked')}
+                </span>
+                {suggestedNextDate && (
+                  <button
+                    type="button"
+                    onClick={() => setFulfillment({ date: suggestedNextDate })}
+                    className="font-medium underline underline-offset-4 transition-colors hover:text-foreground cursor-pointer"
+                  >
+                    {t('states.useNextAvailable', {
+                      date: formatDeliveryDate(suggestedNextDate, i18n.language),
+                    })}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+                {t('deliveryLeadTimeNote')}
+              </p>
+            )}
           </div>
 
           {/* Structured Greeting Card Customizer (Simplified — no nested outer card) */}
@@ -573,29 +649,53 @@ export default function ProductPage({
           </div>
 
           {/* Primary Inline Add to Bag CTA */}
-          <div ref={inlineCtaRef} className="flex gap-3">
-            <Button
-              size="lg"
-              className="h-12 flex-1 rounded-full px-5 text-[12px] uppercase tracking-[0.12em]"
-              onClick={handleAdd}
-            >
-              <ShoppingBag className="h-4 w-4" strokeWidth={1.6} /> {t('add')}{' '}
-              — {formatMoney(activeVariant.price)}
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-12 w-12 rounded-full"
-              onClick={() => onToggleSave(product.id)}
-              aria-label={isSaved ? t('unsave') : t('save')}
-            >
-              <Heart
-                className="h-5 w-5"
-                strokeWidth={1.6}
-                fill={isSaved ? '#a87560' : 'none'}
-                color={isSaved ? '#a87560' : 'currentColor'}
-              />
-            </Button>
+          <div ref={inlineCtaRef} className="space-y-2.5">
+            <div className="flex gap-3">
+              <Button
+                size="lg"
+                disabled={isSelectedVariantUnavailable}
+                className="h-12 flex-1 rounded-full px-5 text-[12px] uppercase tracking-[0.12em]"
+                onClick={handleAdd}
+              >
+                {!isSelectedVariantUnavailable && (
+                  <ShoppingBag className="h-4 w-4" strokeWidth={1.6} />
+                )}
+                {availability === 'temporarily_unavailable'
+                  ? t('states.temporarilyUnavailable')
+                  : isSelectedVariantUnavailable
+                    ? t('states.soldOut')
+                    : `${t('add')} — ${formatMoney(activeVariant.price)}`}
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-12 w-12 rounded-full"
+                onClick={() => onToggleSave(product.id)}
+                aria-label={isSaved ? t('unsave') : t('save')}
+              >
+                <Heart
+                  className="h-5 w-5"
+                  strokeWidth={1.6}
+                  fill={isSaved ? '#a87560' : 'none'}
+                  color={isSaved ? '#a87560' : 'currentColor'}
+                />
+              </Button>
+            </div>
+            {isProductUnavailable && (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted-foreground">
+                <span>
+                  {availability === 'temporarily_unavailable'
+                    ? t('states.temporarilyUnavailableNote')
+                    : t('states.soldOutNote')}
+                </span>
+                <Link
+                  to="/#collection"
+                  className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-terracotta"
+                >
+                  {t('states.browseAlternatives')}
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Complete Your Gift Add-Ons (Simplified — clean hairline list directly on canvas) */}
@@ -794,11 +894,18 @@ export default function ProductPage({
         <div className="flex gap-2.5">
           <Button
             size="lg"
+            disabled={isSelectedVariantUnavailable}
             className="h-12 flex-1 rounded-full px-5 text-[12px] uppercase tracking-[0.12em]"
             onClick={handleAdd}
           >
-            <ShoppingBag className="h-4 w-4" strokeWidth={1.6} /> {t('add')} —{' '}
-            {formatMoney(activeVariant.price)}
+            {!isSelectedVariantUnavailable && (
+              <ShoppingBag className="h-4 w-4" strokeWidth={1.6} />
+            )}
+            {availability === 'temporarily_unavailable'
+              ? t('states.temporarilyUnavailable')
+              : isSelectedVariantUnavailable
+                ? t('states.soldOut')
+                : `${t('add')} — ${formatMoney(activeVariant.price)}`}
           </Button>
           <Button
             variant="outline"

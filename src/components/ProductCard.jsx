@@ -6,6 +6,7 @@ import { Heart, ShoppingBag } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatMoney } from '@/lib/commerce';
+import { getProductAvailability } from '@/lib/availability';
 import { cn } from '@/lib/utils';
 
 export default function ProductCard({
@@ -25,6 +26,8 @@ export default function ProductCard({
   const isGalerieBadge =
     product.collection === 'la-collection-galerie' ||
     product.metafields?.badge === 'La Collection Galerie';
+  const availability = getProductAvailability(product);
+  const isUnavailable = availability !== 'available';
 
   return (
     <article className="group flex flex-col">
@@ -36,28 +39,42 @@ export default function ProductCard({
               images={images}
               active={currentImage}
               loading="lazy"
-              className="h-full w-full object-contain object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+              className={cn(
+                'h-full w-full object-contain object-center transition-transform duration-300 ease-out',
+                isUnavailable ? 'opacity-70 grayscale-[18%]' : 'group-hover:scale-[1.03]',
+              )}
             />
           )}
         </Link>
 
         {/* Restrained top controls */}
         <div className="pointer-events-none absolute inset-x-2 top-2 flex items-center justify-between gap-2 sm:inset-x-3 sm:top-3">
-          <Badge
-            variant="glass"
-            className="max-w-[calc(100%-48px)] truncate text-[10px] leading-tight"
-          >
-            {isGalerieBadge ? (
-              <>
-                <span className="sm:hidden">{t('galerieBadgeShort')}</span>
-                <span className="hidden sm:inline">
-                  {product.metafields.badge}
-                </span>
-              </>
-            ) : (
-              product.metafields.badge
-            )}
-          </Badge>
+          {isUnavailable ? (
+            <Badge
+              variant="glass"
+              className="max-w-[calc(100%-48px)] truncate border-foreground/20 bg-foreground/80 text-[10px] leading-tight text-background"
+            >
+              {availability === 'temporarily_unavailable'
+                ? t('states.temporarilyUnavailable')
+                : t('states.soldOut')}
+            </Badge>
+          ) : (
+            <Badge
+              variant="glass"
+              className="max-w-[calc(100%-48px)] truncate text-[10px] leading-tight"
+            >
+              {isGalerieBadge ? (
+                <>
+                  <span className="sm:hidden">{t('galerieBadgeShort')}</span>
+                  <span className="hidden sm:inline">
+                    {product.metafields.badge}
+                  </span>
+                </>
+              ) : (
+                product.metafields.badge
+              )}
+            </Badge>
+          )}
 
           <button
             type="button"
@@ -140,11 +157,23 @@ export default function ProductCard({
         {/* 4. Refined understated Add to Bag action (shown from sm+) */}
         <button
           type="button"
+          disabled={isUnavailable}
           onClick={() => onQuickAdd(product)}
-          className="hidden h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-transparent text-[12px] font-medium uppercase tracking-[0.1em] text-foreground transition-colors duration-150 hover:border-foreground hover:bg-primary hover:text-primary-foreground sm:inline-flex cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn(
+            'hidden h-11 w-full items-center justify-center gap-2 rounded-full border text-[12px] font-medium uppercase tracking-[0.1em] transition-colors duration-150 sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            isUnavailable
+              ? 'border-border/70 bg-secondary/50 text-muted-foreground cursor-not-allowed'
+              : 'border-border bg-transparent text-foreground hover:border-foreground hover:bg-primary hover:text-primary-foreground cursor-pointer',
+          )}
         >
-          <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.6} />
-          <span>{t('add')}</span>
+          {!isUnavailable && <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.6} />}
+          <span>
+            {availability === 'temporarily_unavailable'
+              ? t('states.temporarilyUnavailable')
+              : availability === 'sold_out'
+                ? t('states.soldOut')
+                : t('add')}
+          </span>
         </button>
       </div>
     </article>
