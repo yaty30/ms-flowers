@@ -14,9 +14,15 @@ import {
   Truck,
 } from 'lucide-react';
 import { TIME_SLOTS } from '@/context/CartContext';
+import { useDevScenarios } from '@/context/DevScenarioContext';
 import { STORE_CONFIG } from '@/config/store';
 import { DeliveryDatePicker } from '@/components/ui/date-picker';
-import { formatDeliveryDate } from '@/lib/deliveryDates';
+import {
+  findNextAvailableDeliveryDate,
+  formatDeliveryDate,
+  getDeliveryDateStatus,
+  getTimeSlotStatus,
+} from '@/lib/deliveryDates';
 import { formatMoney } from '@/lib/commerce';
 import { cn } from '@/lib/utils';
 
@@ -82,6 +88,7 @@ export function CartItemRow({
   onUpdateQuantity,
   onRemoveLine,
   onUpdateCard,
+  unavailable = false,
 }) {
   const { t } = useTranslation();
   const matchedAddon = localizedAddons.find((a) => a.id === line.product.id);
@@ -159,6 +166,11 @@ export function CartItemRow({
                 <div className="mt-0.5 text-[13px] tabular-nums text-muted-foreground">
                   {variant.title} · {formatMoney(line.variant.price)}
                 </div>
+                {unavailable && (
+                  <div className="mt-1 text-[12px] font-medium text-[#8E3C31]">
+                    {t('states.cartItemUnavailable')}
+                  </div>
+                )}
               </div>
 
               <button
@@ -387,8 +399,38 @@ export function DeliveryPreferencesAccordion({
   defaultOpen,
 }) {
   const { t, i18n } = useTranslation();
+  const { scenarios } = useDevScenarios();
+  const dateStatus = getDeliveryDateStatus(
+    fulfillment.date,
+    fulfillment.method,
+    scenarios.delivery,
+    new Date(),
+    fulfillment.date,
+  );
+  const slotStatus = getTimeSlotStatus(
+    fulfillment.date,
+    fulfillment.timeSlot,
+    fulfillment.method,
+    scenarios.delivery,
+  );
+  const isDateUnavailable = dateStatus !== 'available';
+  const isSlotUnavailable = slotStatus !== 'available';
+  const suggestedDate = isDateUnavailable
+    ? findNextAvailableDeliveryDate(
+        fulfillment.date,
+        fulfillment.method,
+        scenarios.delivery,
+        new Date(),
+        fulfillment.date,
+      )
+    : null;
+
   const isComplete = Boolean(
-    fulfillment.method && fulfillment.date && fulfillment.timeSlot,
+    fulfillment.method &&
+      fulfillment.date &&
+      fulfillment.timeSlot &&
+      !isDateUnavailable &&
+      !isSlotUnavailable,
   );
   const [open, setOpen] = useState(
     defaultOpen !== undefined ? defaultOpen : !isComplete,
@@ -416,7 +458,14 @@ export function DeliveryPreferencesAccordion({
               : t('localDelivery')}
           </span>
           {formattedDate && (
-            <span className="truncate text-[13px] tabular-nums text-muted-foreground">
+            <span
+              className={cn(
+                'truncate text-[13px] tabular-nums',
+                isDateUnavailable || isSlotUnavailable
+                  ? 'text-[#8E3C31]'
+                  : 'text-muted-foreground',
+              )}
+            >
               {formattedDate}
             </span>
           )}
@@ -487,8 +536,33 @@ export function DeliveryPreferencesAccordion({
               <DeliveryDatePicker
                 id="fulfillment-date"
                 value={fulfillment.date}
+                method={fulfillment.method}
+                hasError={isDateUnavailable}
                 onChange={(nextDate) => setFulfillment({ date: nextDate })}
               />
+              {isDateUnavailable && (
+                <div
+                  role="alert"
+                  className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[#A34B3F]/30 bg-[#A34B3F]/5 px-3 py-2 text-[12px] text-[#8E3C31]"
+                >
+                  <span>
+                    {dateStatus === 'closed'
+                      ? t('states.dateClosed')
+                      : t('states.dateFullyBooked')}
+                  </span>
+                  {suggestedDate && (
+                    <button
+                      type="button"
+                      onClick={() => setFulfillment({ date: suggestedDate })}
+                      className="font-medium underline underline-offset-4 transition-colors hover:text-foreground cursor-pointer"
+                    >
+                      {t('states.useNextAvailable', {
+                        date: formatLocalizedDate(suggestedDate, i18n.language),
+                      })}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Time Slots */}
@@ -499,24 +573,44 @@ export function DeliveryPreferencesAccordion({
               <div className="grid grid-cols-3 gap-2">
                 {TIME_SLOTS.map((slot) => {
                   const active = fulfillment.timeSlot === slot.id;
+                  const full =
+                    getTimeSlotStatus(
+                      fulfillment.date,
+                      slot.id,
+                      fulfillment.method,
+                      scenarios.delivery,
+                    ) === 'full';
                   return (
                     <button
                       key={slot.id}
                       type="button"
+                      disabled={full}
                       aria-pressed={active}
                       onClick={() => setFulfillment({ timeSlot: slot.id })}
                       className={cn(
-                        'h-10 rounded-[6px] border text-[12px] font-medium tabular-nums transition-colors duration-150 cursor-pointer',
-                        active
-                          ? 'border-botanical bg-botanical text-background'
-                          : 'border-border bg-transparent text-muted-foreground hover:border-foreground/30 hover:text-foreground',
+                        'flex min-h-[42px] flex-col items-center justify-center rounded-[6px] border px-1 text-[11.5px] font-medium tabular-nums transition-colors duration-150',
+                        full
+                          ? 'border-border/70 bg-secondary/45 text-muted-foreground/60 cursor-not-allowed'
+                          : active
+                            ? 'border-botanical bg-botanical text-background cursor-pointer'
+                            : 'border-border bg-transparent text-muted-foreground hover:border-foreground/30 hover:text-foreground cursor-pointer',
                       )}
                     >
-                      {slot.label}
+                      <span>{slot.label}</span>
+                      {full && (
+                        <span className="text-[10px] font-normal">
+                          {t('states.slotFull')}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
               </div>
+              {isSlotUnavailable && (
+                <p role="alert" className="mt-2 text-[12px] text-[#8E3C31]">
+                  {t('states.selectAvailableSlot')}
+                </p>
+              )}
             </div>
 
             <p className="text-[12px] leading-relaxed text-muted-foreground">
@@ -531,6 +625,8 @@ export function DeliveryPreferencesAccordion({
 
 export function OrderPreviewPanel({
   orderNumber,
+  lines = [],
+  products = [],
   cost,
   appliedDiscount,
   fulfillment,
@@ -546,7 +642,10 @@ export function OrderPreviewPanel({
       <div className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-secondary text-botanical">
         <Check className="h-5 w-5" strokeWidth={1.6} />
       </div>
-      <h3 className="mt-4 font-serif text-[24px] font-normal text-foreground">
+      <div className="mt-3 inline-flex items-center rounded-full border border-border bg-secondary/70 px-3 py-0.5 text-[11px] font-medium text-muted-foreground">
+        {t('states.demoOrderBadge')}
+      </div>
+      <h3 className="mt-2.5 font-serif text-[26px] font-normal text-foreground">
         {t('orderPreview')}
       </h3>
       <p className="mt-1.5 text-[14px] text-muted-foreground">
@@ -556,7 +655,42 @@ export function OrderPreviewPanel({
         </span>
       </p>
 
-      <div className="mt-6 divide-y divide-border border-y border-border text-left text-[13px]">
+      {/* Itemised Bouquets & Gift Messages */}
+      {lines.length > 0 && (
+        <div className="mt-5 divide-y divide-border/70 border-t border-border text-left">
+          {lines.map((line) => {
+            const matched = products.find((p) => p.id === line.product.id);
+            const title = matched?.title || line.product.title;
+            const note = line.attributes?.find((a) => a.key === 'Gift Note')?.value;
+            const to = line.attributes?.find((a) => a.key === 'To')?.value;
+            const from = line.attributes?.find((a) => a.key === 'From')?.value;
+            return (
+              <div key={line.id} className="py-2.5 text-[13px]">
+                <div className="flex justify-between gap-2">
+                  <span className="font-medium text-foreground">
+                    {title} × {line.quantity}
+                  </span>
+                  <span className="shrink-0 tabular-nums text-foreground">
+                    {formatMoney({
+                      amount: Number(line.variant.price.amount) * line.quantity,
+                      currencyCode: line.variant.price.currencyCode,
+                    })}
+                  </span>
+                </div>
+                {(to || note || from) && (
+                  <p className="mt-1 text-[12px] italic text-muted-foreground">
+                    {to && `${to} · `}
+                    {note}
+                    {from && ` — ${from}`}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="mt-3 divide-y divide-border border-y border-border text-left text-[13px]">
         {orderNumber && (
           <div className="flex justify-between py-2.5">
             <span className="text-muted-foreground">

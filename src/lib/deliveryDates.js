@@ -52,6 +52,96 @@ export function clampDeliveryDate(isoDate, now = new Date()) {
   return isoDate;
 }
 
+/**
+ * Mock studio calendar schedule for prototyping unavailable dates, studio closures,
+ * and fully booked time windows while keeping 4–30 day booking rules intact.
+ */
+export function getStudioBlockedDates(now = new Date()) {
+  const today = startOfLocalDay(now);
+  return {
+    closed: [toIsoDate(addDays(today, 7)), toIsoDate(addDays(today, 14))],
+    deliveryFull: [toIsoDate(addDays(today, 5))],
+    afternoonSlotFullDate: toIsoDate(addDays(today, 6)),
+  };
+}
+
+export function getDeliveryDateStatus(
+  isoDate,
+  method = 'delivery',
+  scenario = 'normal',
+  now = new Date(),
+  selectedDateForScenario = null,
+) {
+  if (!isDeliveryDateValid(isoDate, now)) return 'out_of_range';
+  if (scenario === 'date_closed' && isoDate === selectedDateForScenario) {
+    return 'closed';
+  }
+  const schedule = getStudioBlockedDates(now);
+  if (schedule.closed.includes(isoDate)) return 'closed';
+  if (method === 'delivery' && schedule.deliveryFull.includes(isoDate)) {
+    return 'full';
+  }
+  return 'available';
+}
+
+export function getTimeSlotStatus(
+  isoDate,
+  slotId,
+  method = 'delivery',
+  scenario = 'normal',
+  now = new Date(),
+) {
+  if (scenario === 'slot_full' && slotId === 'afternoon') {
+    return 'full';
+  }
+  const schedule = getStudioBlockedDates(now);
+  if (
+    method === 'delivery' &&
+    isoDate === schedule.afternoonSlotFullDate &&
+    slotId === 'afternoon'
+  ) {
+    return 'full';
+  }
+  return 'available';
+}
+
+export function findNextAvailableDeliveryDate(
+  startIso = null,
+  method = 'delivery',
+  scenario = 'normal',
+  now = new Date(),
+  excludeIso = null,
+) {
+  const { minDate, maxDate } = getDeliveryDateRange(now);
+  const startDate = parseIsoDate(startIso);
+  let cursor =
+    startDate && startDate >= minDate && startDate <= maxDate
+      ? startDate
+      : minDate;
+
+  for (let i = 0; i <= MAX_LEAD_DAYS; i += 1) {
+    const candidate = addDays(cursor, i);
+    if (candidate > maxDate) break;
+    const iso = toIsoDate(candidate);
+    if (iso === excludeIso) continue;
+    if (getDeliveryDateStatus(iso, method, scenario, now, excludeIso) === 'available') {
+      return iso;
+    }
+  }
+
+  for (let i = 0; i <= MAX_LEAD_DAYS; i += 1) {
+    const candidate = addDays(minDate, i);
+    if (candidate > maxDate) break;
+    const iso = toIsoDate(candidate);
+    if (iso === excludeIso) continue;
+    if (getDeliveryDateStatus(iso, method, scenario, now, excludeIso) === 'available') {
+      return iso;
+    }
+  }
+
+  return toIsoDate(minDate);
+}
+
 export function formatDeliveryDate(isoDate, lang) {
   const parsed = parseIsoDate(isoDate);
   if (!parsed) return isoDate || '';
