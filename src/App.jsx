@@ -617,13 +617,13 @@ export default function App() {
               {populatedCollections.length > 1 && (
                 <div
                   ref={collectionTabsRef}
-                  className="relative mb-6 scroll-mt-[80px] lg:scroll-mt-[84px]"
+                  className="relative mb-6 scroll-mt-[80px] border-b border-border lg:scroll-mt-[84px]"
                 >
-                  <div className="no-scrollbar flex items-center gap-5 overflow-x-auto border-b border-border pr-6 sm:gap-6 sm:pr-0">
+                  <div className="no-scrollbar flex touch-pan-x items-center gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain pr-8 sm:gap-6 sm:pr-0">
                     <button
                       type="button"
                       onClick={() => handleSelectCollection('all')}
-                      className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 pt-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                      className={`shrink-0 whitespace-nowrap border-b-2 pb-3 pt-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                         activeCollection === 'all'
                           ? 'border-foreground text-foreground'
                           : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -636,7 +636,7 @@ export default function App() {
                         key={col.id}
                         type="button"
                         onClick={() => handleSelectCollection(col.id)}
-                        className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 pt-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                        className={`shrink-0 whitespace-nowrap border-b-2 pb-3 pt-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                           activeCollection === col.id
                             ? 'border-foreground text-foreground'
                             : 'border-transparent text-muted-foreground hover:text-foreground'
