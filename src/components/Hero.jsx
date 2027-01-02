@@ -101,6 +101,7 @@ export default function Hero({
                   <BouquetImage
                     images={images}
                     active={activeImage}
+                    priority
                     className="h-full w-full object-cover transition-transform duration-300 ease-out hover:scale-[1.02]"
                   />
                 )}

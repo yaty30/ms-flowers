@@ -67,7 +67,7 @@ export default function ProductCard({
             }}
             aria-label={isSaved ? t('unsave') : t('save')}
             className={cn(
-              'pointer-events-auto grid h-10 w-10 shrink-0 place-items-center rounded-full bg-background/85 text-muted-foreground backdrop-blur-md transition-colors duration-150 hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'pointer-events-auto grid h-11 w-11 shrink-0 place-items-center rounded-full bg-background/85 text-muted-foreground backdrop-blur-md transition-colors duration-150 hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               isSaved && 'text-terracotta',
             )}
           >
@@ -141,7 +141,7 @@ export default function ProductCard({
         <button
           type="button"
           onClick={() => onQuickAdd(product)}
-          className="hidden h-10 w-full items-center justify-center gap-2 rounded-full border border-border bg-transparent text-[12px] font-medium uppercase tracking-[0.1em] text-foreground transition-colors duration-150 hover:border-foreground hover:bg-primary hover:text-primary-foreground sm:inline-flex cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="hidden h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-transparent text-[12px] font-medium uppercase tracking-[0.1em] text-foreground transition-colors duration-150 hover:border-foreground hover:bg-primary hover:text-primary-foreground sm:inline-flex cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.6} />
           <span>{t('add')}</span>

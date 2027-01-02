@@ -27,6 +27,7 @@ export default function WelcomeGiftTab({ visible, onClick }) {
       onClick={onClick}
       aria-label={t('welcomeGift.tabLabel')}
       aria-hidden={!show}
+      inert={!show || undefined}
       tabIndex={show ? 0 : -1}
       className={cn(
         // Mobile: 46x46 circular frosted-glass gift icon button, 16px from left/bottom + safe area
