@@ -4,6 +4,7 @@ import {
   useMatch,
   useNavigate,
   useNavigationType,
+  useSearchParams,
 } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -11,8 +12,13 @@ import { Flower2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { localizeProduct } from './lib/commerce/mockAdapter';
 import { searchProducts } from '@/lib/search';
+import { usePageMeta } from '@/lib/seo';
 import { getPopulatedCollections } from '@/data/bouquets';
-import { getInitialProducts, getProducts, isShopifyConfigured } from '@/lib/commerce';
+import {
+  getInitialProducts,
+  getProducts,
+  isShopifyConfigured,
+} from '@/lib/commerce';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
 import Navbar from '@/components/Navbar';
@@ -39,13 +45,41 @@ export default function App() {
     () => catalog.map((product) => localizeProduct(product, t)),
     [catalog, t],
   );
-  const [activeCollection, setActiveCollection] = useState('all');
-  const [activeCategory, setActiveCategory] = useState('all');
-  const [activeOccasion, setActiveOccasion] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
   const [searchOpen, setSearchOpen] = useState(false);
-  const [sortBy, setSortBy] = useState('featured');
-  const [showWishlistOnly, setShowWishlistOnly] = useState(false);
+
+  const activeCollection = searchParams.get('collection') || 'all';
+  const activeCategory = searchParams.get('style') || 'all';
+  const activeOccasion = searchParams.get('occasion') || 'all';
+  const searchQuery = searchParams.get('q') || '';
+  const sortBy = searchParams.get('sort') || 'featured';
+  const showWishlistOnly = searchParams.get('saved') === '1';
+
+  const updateFilterParams = (patch, { replace = true } = {}) => {
+    const next = new URLSearchParams(searchParams);
+    Object.entries(patch).forEach(([key, value]) => {
+      if (!value || value === 'all' || value === 'featured') {
+        next.delete(key);
+      } else {
+        next.set(key, value);
+      }
+    });
+    setSearchParams(next, { replace });
+  };
+
+  const setActiveCollection = (collection) =>
+    updateFilterParams({ collection });
+  const setActiveCategory = (style) => updateFilterParams({ style });
+  const setActiveOccasion = (occasion) => updateFilterParams({ occasion });
+  const setSearchQuery = (q) => updateFilterParams({ q: q.trim() ? q : '' });
+  const setSortBy = (sort) => updateFilterParams({ sort });
+  const setShowWishlistOnly = (enabled) =>
+    updateFilterParams({ saved: enabled ? '1' : '' });
+
+  const resetAllFilters = () => {
+    setSearchParams({}, { replace: true });
+  };
+
   const populatedCollections = useMemo(
     () => getPopulatedCollections(products),
     [products],
@@ -63,7 +97,8 @@ export default function App() {
   const isTrackRoute = Boolean(useMatch('/track-order'));
   const isCartRoute = Boolean(useMatch('/cart'));
   const location = useLocation();
-  const isHome = location.pathname === '/' || location.pathname === '/index.html';
+  const isHome =
+    location.pathname === '/' || location.pathname === '/index.html';
   const navigate = useNavigate();
   const navigation = useNavigationType();
   const selectedProduct = products.find(
@@ -102,13 +137,21 @@ export default function App() {
       return;
     }
 
-    // In-app PUSH / REPLACE navigation: scroll to hash target or top of new route.
+    // In-app PUSH / REPLACE navigation: scroll to hash target (after mount if needed) or top of new route.
     if (location.hash) {
-      const section = document.getElementById(location.hash.slice(1));
-      if (section) {
-        section.scrollIntoView({ behavior: 'instant' });
-        return;
+      const targetId = location.hash.slice(1);
+      const scrollToTarget = () => {
+        const section = document.getElementById(targetId);
+        if (section) {
+          section.scrollIntoView({ behavior: 'instant' });
+          return true;
+        }
+        return false;
+      };
+      if (!scrollToTarget()) {
+        window.requestAnimationFrame(scrollToTarget);
       }
+      return;
     }
 
     if (prev.pathname !== location.pathname) {
@@ -118,25 +161,44 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem('ms_flowers_saved_v1', JSON.stringify(savedIds));
+      window.localStorage.setItem(
+        'ms_flowers_saved_v1',
+        JSON.stringify(savedIds),
+      );
     } catch {
       // Ignore storage quota errors
     }
   }, [savedIds]);
 
-  useEffect(() => {
-    document.title = selectedProduct
-      ? `${selectedProduct.title} — MS Flowers`
-      : isTrackRoute
-        ? `${t('trackOrder')} — MS Flowers`
-        : isCartRoute
-          ? `${t('yourBag')} — MS Flowers`
-          : `MS Flowers — ${t('studio')}`;
-  }, [selectedProduct, isTrackRoute, isCartRoute, t]);
+  const pageTitle = selectedProduct
+    ? `${selectedProduct.title} — MS Flowers`
+    : isTrackRoute
+      ? `${t('trackOrder')} — MS Flowers`
+      : isCartRoute
+        ? `${t('yourBag')} — MS Flowers`
+        : `MS Flowers — ${t('studio')}`;
+
+  const pageDescription = selectedProduct
+    ? `${selectedProduct.subtitle} — ${selectedProduct.description}`
+    : t('metaDescription');
+
+  usePageMeta({
+    title: pageTitle,
+    description: pageDescription,
+    image: selectedProduct?.featuredImage?.url,
+    pathname: location.pathname,
+  });
 
   useEffect(() => {
     setPreview(null);
-  }, [activeCategory, activeOccasion, searchQuery, sortBy, showWishlistOnly]);
+  }, [
+    activeCollection,
+    activeCategory,
+    activeOccasion,
+    searchQuery,
+    sortBy,
+    showWishlistOnly,
+  ]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -150,15 +212,17 @@ export default function App() {
   }, []);
 
   const handleApplyOverlaySearch = (term) => {
-    setActiveCollection('all');
-    setActiveCategory('all');
-    setActiveOccasion('all');
-    setShowWishlistOnly(false);
-    setSearchQuery(term);
-    navigate('/#collection');
+    const cleaned = term.trim();
+    const qs = cleaned ? `?q=${encodeURIComponent(cleaned)}` : '';
+    navigate(`/${qs}#collection`);
   };
 
-  const { addLine, isOpen: cartOpen, appliedDiscount, applyDiscount } = useCart();
+  const {
+    addLine,
+    isOpen: cartOpen,
+    appliedDiscount,
+    applyDiscount,
+  } = useCart();
 
   const welcomeGift = useWelcomeGift({
     blocked: cartOpen || searchOpen || isCartRoute,
@@ -249,8 +313,11 @@ export default function App() {
         wishlistCount={savedIds.length}
         showWishlistOnly={showWishlistOnly}
         onToggleWishlistFilter={() => {
-          setShowWishlistOnly((v) => !v);
-          navigate('/#collection');
+          const next = new URLSearchParams(isHome ? searchParams : '');
+          if (showWishlistOnly) next.delete('saved');
+          else next.set('saved', '1');
+          const qs = next.toString();
+          navigate(`/${qs ? `?${qs}` : ''}#collection`);
         }}
         onOpenSearch={() => setSearchOpen(true)}
       />
@@ -328,7 +395,10 @@ export default function App() {
             onInspectFeatured={inspect}
           />
 
-          <section id="collection" className="scroll-mt-[72px] py-9 md:py-16 lg:py-20">
+          <section
+            id="collection"
+            className="scroll-mt-[72px] py-9 md:py-16 lg:py-20"
+          >
             <div className="page-container">
               <div className="mb-5 flex flex-col justify-between gap-2 md:mb-8 md:flex-row md:items-end md:gap-3">
                 <div>
@@ -375,14 +445,18 @@ export default function App() {
               )}
 
               <FilterBar
+                resultCount={filteredProducts.length}
                 activeCategory={activeCategory}
                 onCategoryChange={setActiveCategory}
                 activeOccasion={activeOccasion}
                 onOccasionChange={setActiveOccasion}
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
+                showWishlistOnly={showWishlistOnly}
+                onClearWishlist={() => setShowWishlistOnly(false)}
                 sortBy={sortBy}
                 onSortChange={setSortBy}
+                onResetAll={resetAllFilters}
               />
 
               {!loaded ? (
@@ -400,7 +474,10 @@ export default function App() {
                 </div>
               ) : filteredProducts.length === 0 ? (
                 <div className="rounded-[10px] border border-dashed border-border bg-secondary/40 px-5 py-14 text-center">
-                  <Flower2 className="mx-auto h-7 w-7 text-muted-foreground" strokeWidth={1.5} />
+                  <Flower2
+                    className="mx-auto h-7 w-7 text-muted-foreground"
+                    strokeWidth={1.5}
+                  />
                   <h3 className="mt-3 font-serif text-2xl font-normal">
                     {t('noResults')}
                   </h3>
@@ -410,13 +487,7 @@ export default function App() {
                   <Button
                     variant="outline"
                     className="mt-5"
-                    onClick={() => {
-                      setActiveCollection('all');
-                      setActiveCategory('all');
-                      setActiveOccasion('all');
-                      setSearchQuery('');
-                      setShowWishlistOnly(false);
-                    }}
+                    onClick={resetAllFilters}
                   >
                     {t('reset')}
                   </Button>
