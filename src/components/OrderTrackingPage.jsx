@@ -434,10 +434,52 @@ export default function OrderTrackingPage({ products }) {
 
                 <div className="mt-5 space-y-2 text-[14px]">
                   <div className="flex justify-between text-muted-foreground">
+                    <span>{t('subtotal')}</span>
+                    <span className="tabular-nums">
+                      {formatMoney({
+                        amount: activeOrder.subtotalAmount ?? activeOrder.totalAmount,
+                        currencyCode: activeOrder.currencyCode,
+                      })}
+                    </span>
+                  </div>
+                  {Number(activeOrder.discountAmount || 0) > 0 && (
+                    <div className="flex justify-between text-olive">
+                      <span>
+                        {activeOrder.discountCode
+                          ? `${activeOrder.discountCode}${activeOrder.discountPercent ? ` (−${activeOrder.discountPercent}%)` : ''}`
+                          : t('discount')}
+                      </span>
+                      <span className="font-medium tabular-nums">
+                        −
+                        {formatMoney({
+                          amount: activeOrder.discountAmount,
+                          currencyCode: activeOrder.currencyCode,
+                        })}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-muted-foreground">
                     <span>{t('wrapCard')}</span>
                     <span>{t('free')}</span>
                   </div>
-                  <div className="flex justify-between pt-2 text-[16px] font-medium text-foreground">
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>
+                      {activeOrder.fulfillmentMethod === 'pickup'
+                        ? t('studioPickup')
+                        : t('localDelivery')}
+                    </span>
+                    <span className="tabular-nums">
+                      {activeOrder.deliveryFee === '0'
+                        ? t('free')
+                        : activeOrder.deliveryFee
+                          ? formatMoney({
+                              amount: activeOrder.deliveryFee,
+                              currencyCode: activeOrder.currencyCode,
+                            })
+                          : t('calculatedAtCheckout')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-t border-border pt-3 text-[16px] font-medium text-foreground">
                     <span>{t('total')}</span>
                     <span className="tabular-nums">
                       {formatMoney({

@@ -1,4 +1,7 @@
-const STORAGE_KEY = 'ms_flowers_preview_orders_v1';
+import { STORE_CONFIG } from '@/config/store';
+
+const STORAGE_KEY = 'ms_flowers_preview_orders_v2';
+const CURRENCY = STORE_CONFIG.defaultCurrency;
 
 export const ORDER_STEPS = [
   'confirmed',
@@ -15,15 +18,18 @@ export const SAMPLE_ORDERS = [
     fulfillmentMethod: 'delivery',
     scheduledDate: '2026-05-18',
     timeSlot: '14:00 – 18:00',
-    currencyCode: 'USD',
-    totalAmount: '108',
+    currencyCode: CURRENCY,
+    subtotalAmount: '840',
+    discountAmount: '0',
+    deliveryFee: null,
+    totalAmount: '840',
     isSample: true,
     items: [
       {
         handle: 'water-lilies',
         variantKey: 'standard',
         quantity: 1,
-        unitPrice: '108',
+        unitPrice: '840',
         cardNote: {
           to: 'Clara',
           from: 'Ethan',
@@ -44,15 +50,18 @@ export const SAMPLE_ORDERS = [
     fulfillmentMethod: 'pickup',
     scheduledDate: '2026-05-19',
     timeSlot: '10:00 – 14:00',
-    currencyCode: 'USD',
-    totalAmount: '148',
+    currencyCode: CURRENCY,
+    subtotalAmount: '1180',
+    discountAmount: '0',
+    deliveryFee: '0',
+    totalAmount: '1180',
     isSample: true,
     items: [
       {
         handle: 'starry-night',
         variantKey: 'deluxe',
         quantity: 1,
-        unitPrice: '148',
+        unitPrice: '1180',
       },
     ],
     timestamps: {
@@ -66,15 +75,18 @@ export const SAMPLE_ORDERS = [
     fulfillmentMethod: 'delivery',
     scheduledDate: '2026-05-12',
     timeSlot: '10:00 – 14:00',
-    currencyCode: 'USD',
-    totalAmount: '78',
+    currencyCode: CURRENCY,
+    subtotalAmount: '620',
+    discountAmount: '0',
+    deliveryFee: null,
+    totalAmount: '620',
     isSample: true,
     items: [
       {
         handle: 'blush-and-sky',
         variantKey: 'standard',
         quantity: 1,
-        unitPrice: '78',
+        unitPrice: '620',
       },
     ],
     timestamps: {
@@ -104,12 +116,32 @@ export function loadPreviewOrders() {
   }
 }
 
-export function savePreviewOrder({ lines, cost, fulfillment, slotLabel }) {
+export function savePreviewOrder({
+  lines,
+  cost,
+  fulfillment,
+  slotLabel,
+  appliedDiscount = null,
+}) {
   const randomDigits = String(Math.floor(1000 + Math.random() * 9000));
   const year = new Date().getFullYear();
   const now = new Date();
   const pad = (n) => String(n).padStart(2, '0');
   const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  const subtotalAmount = String(cost?.subtotalAmount?.amount || '0');
+  const discountAmount = String(cost?.discountAmount?.amount || '0');
+  const totalAmount = String(
+    cost?.totalAmount?.amount ?? cost?.subtotalAmount?.amount ?? '0',
+  );
+  const currencyCode =
+    cost?.totalAmount?.currencyCode ||
+    cost?.subtotalAmount?.currencyCode ||
+    CURRENCY;
+
+  const qualifiesFreeDelivery =
+    fulfillment.method === 'pickup' ||
+    Number(subtotalAmount) >= STORE_CONFIG.freeDeliveryThreshold;
 
   const order = {
     orderNumber: `MS-${year}-${randomDigits}`,
@@ -117,8 +149,19 @@ export function savePreviewOrder({ lines, cost, fulfillment, slotLabel }) {
     fulfillmentMethod: fulfillment.method || 'delivery',
     scheduledDate: fulfillment.date,
     timeSlot: slotLabel || fulfillment.timeSlot,
-    currencyCode: cost?.subtotalAmount?.currencyCode || 'USD',
-    totalAmount: String(cost?.subtotalAmount?.amount || '0'),
+    currencyCode,
+    subtotalAmount,
+    discountAmount,
+    discountCode:
+      Number(discountAmount) > 0 && appliedDiscount?.code
+        ? appliedDiscount.code
+        : null,
+    discountPercent:
+      Number(discountAmount) > 0 && appliedDiscount?.discountPercent
+        ? appliedDiscount.discountPercent
+        : null,
+    deliveryFee: qualifiesFreeDelivery ? '0' : null,
+    totalAmount,
     isPreview: true,
     items: lines.map((line) => {
       const cardTo = line.attributes?.find((a) => a.key === 'To')?.value;
