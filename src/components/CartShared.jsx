@@ -14,15 +14,13 @@ import {
   Truck,
 } from 'lucide-react';
 import { TIME_SLOTS } from '@/context/CartContext';
+import { STORE_CONFIG } from '@/config/store';
 import { DeliveryDatePicker } from '@/components/ui/date-picker';
-import {
-  clampDeliveryDate,
-  formatDeliveryDate,
-} from '@/lib/deliveryDates';
+import { formatDeliveryDate } from '@/lib/deliveryDates';
 import { formatMoney } from '@/lib/commerce';
 import { cn } from '@/lib/utils';
 
-export const FREE_DELIVERY_THRESHOLD = 150;
+export const FREE_DELIVERY_THRESHOLD = STORE_CONFIG.freeDeliveryThreshold;
 
 export function formatLocalizedDate(isoDate, lang) {
   return formatDeliveryDate(isoDate, lang);
@@ -34,7 +32,7 @@ export function AddonIcon({ icon, className }) {
   return <Sparkles className={className} strokeWidth={1.4} />;
 }
 
-export function FreeDeliveryIndicator({ method, subtotalAmount }) {
+export function FreeDeliveryIndicator({ method, subtotalAmount, currencyCode }) {
   const { t } = useTranslation();
   const subtotalNum = Number(subtotalAmount || 0);
   const remaining = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotalNum);
@@ -60,7 +58,12 @@ export function FreeDeliveryIndicator({ method, subtotalAmount }) {
   return (
     <div className="py-3">
       <div className="mb-2 text-[13px] text-muted-foreground">
-        {t('freeDeliveryAway', { amount: formatMoney(remaining) })}
+        {t('freeDeliveryAway', {
+          amount: formatMoney({
+            amount: remaining,
+            currencyCode: currencyCode || STORE_CONFIG.defaultCurrency,
+          }),
+        })}
       </div>
       <div className="h-[2px] w-full overflow-hidden bg-border">
         <div
@@ -79,11 +82,9 @@ export function CartItemRow({
   onUpdateQuantity,
   onRemoveLine,
   onUpdateCard,
-  onUpdateDeliveryDate,
 }) {
   const { t } = useTranslation();
   const matchedAddon = localizedAddons.find((a) => a.id === line.product.id);
-  const isAddon = Boolean(matchedAddon);
   const product =
     matchedAddon ||
     products.find((item) => item.id === line.product.id) ||
@@ -92,12 +93,6 @@ export function CartItemRow({
     product.variants?.find((item) => item.id === line.variant.id) ||
     line.variant;
 
-  const expectedDateAttr = line.attributes?.find(
-    (a) => a.key === 'Expected Delivery Date',
-  );
-  const expectedDate = !isAddon
-    ? clampDeliveryDate(expectedDateAttr?.value)
-    : null;
   const giftNoteAttr = line.attributes?.find((a) => a.key === 'Gift Note');
   const cardOptionAttr = line.attributes?.find((a) => a.key === 'Card Option');
   const cardToAttr = line.attributes?.find((a) => a.key === 'To');
@@ -144,7 +139,7 @@ export function CartItemRow({
           <img
             src={product.featuredImage.url}
             alt={product.title}
-            className="aspect-[3/4] w-[78px] rounded-[6px] bg-studio object-cover sm:w-[82px]"
+            className="aspect-[3/4] w-[78px] rounded-[6px] bg-studio object-contain sm:w-[82px]"
           />
         ) : (
           <div className="grid aspect-[3/4] w-[78px] place-items-center rounded-[6px] bg-secondary text-botanical sm:w-[82px]">
@@ -170,28 +165,11 @@ export function CartItemRow({
                 type="button"
                 onClick={() => onRemoveLine(line.id)}
                 aria-label={t('remove', { name: product.title })}
-                className="-mr-1.5 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-md text-muted-foreground/80 transition-colors duration-150 hover:text-foreground cursor-pointer"
+                className="-mr-2 -mt-1.5 grid h-11 w-11 shrink-0 place-items-center rounded-md text-muted-foreground/80 transition-colors duration-150 hover:text-foreground cursor-pointer"
               >
                 <Trash2 className="h-4 w-4" strokeWidth={1.4} />
               </button>
             </div>
-
-            {/* Per-Bouquet Expected Delivery Date (4–30 days ahead) */}
-            {!isAddon && expectedDate && onUpdateDeliveryDate && (
-              <div className="mt-1.5 -ml-1.5 flex items-center gap-1 text-[12px] text-muted-foreground">
-                <span className="pl-1.5 text-[11px]">
-                  {t('expectedDeliveryShort')}:
-                </span>
-                <DeliveryDatePicker
-                  compact
-                  value={expectedDate}
-                  onChange={(nextDate) =>
-                    onUpdateDeliveryDate(line.id, nextDate)
-                  }
-                  ariaLabel={`${product.title} — ${t('expectedDeliveryDate')}`}
-                />
-              </div>
-            )}
 
             {/* Inline Personalised Greeting Card Summary */}
             {hasCard && !editingCard && (
@@ -224,7 +202,7 @@ export function CartItemRow({
                     onClick={openEditor}
                     aria-label={t('editCard')}
                     title={t('editCard')}
-                    className="-mr-1 -mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded text-muted-foreground transition-colors duration-150 hover:text-foreground cursor-pointer"
+                    className="-mr-1 -mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded text-muted-foreground transition-colors duration-150 hover:text-foreground cursor-pointer"
                   >
                     <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
                   </button>
@@ -232,7 +210,7 @@ export function CartItemRow({
               </div>
             )}
 
-            {/* Inline Greeting Card Editor */}
+            {/* Inline Greeting Card Editor (available on /cart) */}
             {editingCard && (
               <form
                 onSubmit={handleSaveCard}
@@ -245,7 +223,7 @@ export function CartItemRow({
                     onChange={(e) => setDraftTo(e.target.value)}
                     placeholder={t('cardTo')}
                     aria-label={t('cardTo')}
-                    className="h-8 border-b border-border bg-transparent px-1 text-xs text-foreground placeholder:text-muted-foreground focus:border-botanical focus:outline-none"
+                    className="h-9 border-b border-border bg-transparent px-1 text-xs text-foreground placeholder:text-muted-foreground focus:border-botanical focus:outline-none"
                   />
                   <input
                     type="text"
@@ -253,7 +231,7 @@ export function CartItemRow({
                     onChange={(e) => setDraftFrom(e.target.value)}
                     placeholder={t('cardFrom')}
                     aria-label={t('cardFrom')}
-                    className="h-8 border-b border-border bg-transparent px-1 text-xs text-foreground placeholder:text-muted-foreground focus:border-botanical focus:outline-none"
+                    className="h-9 border-b border-border bg-transparent px-1 text-xs text-foreground placeholder:text-muted-foreground focus:border-botanical focus:outline-none"
                   />
                 </div>
                 <textarea
@@ -269,13 +247,13 @@ export function CartItemRow({
                   <button
                     type="button"
                     onClick={() => setEditingCard(false)}
-                    className="px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+                    className="min-h-[34px] px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
                   >
                     {t('cancel')}
                   </button>
                   <button
                     type="submit"
-                    className="px-2 py-1 text-xs font-medium text-botanical transition-colors hover:text-foreground cursor-pointer"
+                    className="min-h-[34px] px-2.5 py-1 text-xs font-medium text-botanical transition-colors hover:text-foreground cursor-pointer"
                   >
                     {t('saveCard')}
                   </button>
@@ -286,12 +264,12 @@ export function CartItemRow({
 
           {/* Bottom row: Borderless Quantity Controls + Line Total */}
           <div className="mt-3 flex items-center justify-between gap-2">
-            <div className="-ml-2 inline-flex items-center gap-1">
+            <div className="-ml-2 inline-flex items-center gap-0.5">
               <button
                 type="button"
                 onClick={() => onUpdateQuantity(line.id, -1)}
                 aria-label={t('decrease')}
-                className="grid h-9 w-9 place-items-center rounded-md text-foreground/80 transition-colors duration-150 hover:bg-secondary/80 hover:text-foreground active:bg-secondary cursor-pointer"
+                className="grid h-10 w-10 place-items-center rounded-md text-foreground/80 transition-colors duration-150 hover:bg-secondary/80 hover:text-foreground active:bg-secondary cursor-pointer"
               >
                 <Minus className="h-3.5 w-3.5" strokeWidth={1.6} />
               </button>
@@ -302,7 +280,7 @@ export function CartItemRow({
                 type="button"
                 onClick={() => onUpdateQuantity(line.id, 1)}
                 aria-label={t('increase')}
-                className="grid h-9 w-9 place-items-center rounded-md text-foreground/80 transition-colors duration-150 hover:bg-secondary/80 hover:text-foreground active:bg-secondary cursor-pointer"
+                className="grid h-10 w-10 place-items-center rounded-md text-foreground/80 transition-colors duration-150 hover:bg-secondary/80 hover:text-foreground active:bg-secondary cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
               </button>
@@ -389,7 +367,7 @@ export function ComplementaryGiftsAccordion({
                 <button
                   type="button"
                   onClick={() => onAddAddon(addon)}
-                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 px-2.5 text-[13px] font-medium text-botanical transition-colors duration-150 hover:text-terracotta cursor-pointer"
+                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1 px-2.5 text-[13px] font-medium text-botanical transition-colors duration-150 hover:text-terracotta cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
                   <span>{t('addShort')}</span>
@@ -406,7 +384,6 @@ export function ComplementaryGiftsAccordion({
 export function DeliveryPreferencesAccordion({
   fulfillment,
   setFulfillment,
-  lines = [],
   defaultOpen,
 }) {
   const { t, i18n } = useTranslation();
@@ -417,25 +394,7 @@ export function DeliveryPreferencesAccordion({
     defaultOpen !== undefined ? defaultOpen : !isComplete,
   );
 
-  const uniqueBouquetDates = Array.from(
-    new Set(
-      lines
-        .filter((l) => !String(l.product?.id || '').startsWith('addon-'))
-        .map(
-          (l) =>
-            l.attributes?.find((a) => a.key === 'Expected Delivery Date')
-              ?.value,
-        )
-        .filter(Boolean),
-    ),
-  );
-  const hasMultipleDates = uniqueBouquetDates.length > 1;
-  const formattedDate = hasMultipleDates
-    ? t('perBouquetDates')
-    : formatLocalizedDate(
-        uniqueBouquetDates[0] || fulfillment.date,
-        i18n.language,
-      );
+  const formattedDate = formatLocalizedDate(fulfillment.date, i18n.language);
 
   return (
     <div className="border-t border-border">
@@ -492,7 +451,7 @@ export function DeliveryPreferencesAccordion({
                 aria-pressed={fulfillment.method === 'delivery'}
                 onClick={() => setFulfillment({ method: 'delivery' })}
                 className={cn(
-                  '-mb-px inline-flex h-10 items-center justify-center gap-1.5 border-b-2 text-[13px] font-medium transition-colors duration-150 cursor-pointer',
+                  '-mb-px inline-flex h-11 items-center justify-center gap-1.5 border-b-2 text-[13px] font-medium transition-colors duration-150 cursor-pointer',
                   fulfillment.method === 'delivery'
                     ? 'border-botanical text-foreground'
                     : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -506,7 +465,7 @@ export function DeliveryPreferencesAccordion({
                 aria-pressed={fulfillment.method === 'pickup'}
                 onClick={() => setFulfillment({ method: 'pickup' })}
                 className={cn(
-                  '-mb-px inline-flex h-10 items-center justify-center gap-1.5 border-b-2 text-[13px] font-medium transition-colors duration-150 cursor-pointer',
+                  '-mb-px inline-flex h-11 items-center justify-center gap-1.5 border-b-2 text-[13px] font-medium transition-colors duration-150 cursor-pointer',
                   fulfillment.method === 'pickup'
                     ? 'border-botanical text-foreground'
                     : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -517,13 +476,13 @@ export function DeliveryPreferencesAccordion({
               </button>
             </div>
 
-            {/* Date Picker (UI Library Calendar Popover, 4–30 days ahead) */}
+            {/* Single Order Delivery Date Picker (4–30 days ahead) */}
             <div>
               <label
                 htmlFor="fulfillment-date"
                 className="mb-1.5 block text-[12px] font-medium text-muted-foreground"
               >
-                {t('deliveryDate')}
+                {t('orderDeliveryDate')}
               </label>
               <DeliveryDatePicker
                 id="fulfillment-date"
@@ -547,7 +506,7 @@ export function DeliveryPreferencesAccordion({
                       aria-pressed={active}
                       onClick={() => setFulfillment({ timeSlot: slot.id })}
                       className={cn(
-                        'h-9 rounded-[6px] border text-[12px] font-medium tabular-nums transition-colors duration-150 cursor-pointer',
+                        'h-10 rounded-[6px] border text-[12px] font-medium tabular-nums transition-colors duration-150 cursor-pointer',
                         active
                           ? 'border-botanical bg-botanical text-background'
                           : 'border-border bg-transparent text-muted-foreground hover:border-foreground/30 hover:text-foreground',
@@ -573,12 +532,14 @@ export function DeliveryPreferencesAccordion({
 export function OrderPreviewPanel({
   orderNumber,
   cost,
+  appliedDiscount,
   fulfillment,
   slotLabel,
   onBack,
   onTrack,
 }) {
   const { t, i18n } = useTranslation();
+  const hasDiscount = Number(cost.discountAmount?.amount || 0) > 0;
 
   return (
     <div className="py-6 text-center">
@@ -591,7 +552,7 @@ export function OrderPreviewPanel({
       <p className="mt-1.5 text-[14px] text-muted-foreground">
         {t('estimate')}{' '}
         <span className="font-semibold tabular-nums text-foreground">
-          {formatMoney(cost.subtotalAmount)}
+          {formatMoney(cost.totalAmount || cost.subtotalAmount)}
         </span>
       </p>
 
@@ -606,6 +567,26 @@ export function OrderPreviewPanel({
             </span>
           </div>
         )}
+        {hasDiscount && (
+          <>
+            <div className="flex justify-between py-2.5">
+              <span className="text-muted-foreground">{t('subtotal')}</span>
+              <span className="font-medium tabular-nums text-foreground">
+                {formatMoney(cost.subtotalAmount)}
+              </span>
+            </div>
+            <div className="flex justify-between py-2.5 text-olive">
+              <span>
+                {appliedDiscount?.code
+                  ? `${appliedDiscount.code} (−${appliedDiscount.discountPercent}%)`
+                  : t('discount')}
+              </span>
+              <span className="font-medium tabular-nums">
+                −{formatMoney(cost.discountAmount)}
+              </span>
+            </div>
+          </>
+        )}
         <div className="flex justify-between py-2.5">
           <span className="text-muted-foreground">{t('fulfillmentLabel')}</span>
           <span className="font-medium text-foreground">
@@ -615,7 +596,7 @@ export function OrderPreviewPanel({
           </span>
         </div>
         <div className="flex justify-between py-2.5">
-          <span className="text-muted-foreground">{t('deliveryDate')}</span>
+          <span className="text-muted-foreground">{t('orderDeliveryDate')}</span>
           <span className="font-medium tabular-nums text-foreground">
             {formatLocalizedDate(fulfillment.date, i18n.language)}
           </span>

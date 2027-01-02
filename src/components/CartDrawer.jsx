@@ -15,32 +15,29 @@ import { ADD_ONS, localizeAddon } from '@/data/addons';
 import { formatMoney } from '@/lib/commerce';
 import {
   CartItemRow,
-  ComplementaryGiftsAccordion,
-  DeliveryPreferencesAccordion,
-  FREE_DELIVERY_THRESHOLD,
   FreeDeliveryIndicator,
 } from '@/components/CartShared';
 import { toast } from 'sonner';
 
+/**
+ * Quick-review Mini-Bag drawer: product summary, quantity controls, item removal,
+ * subtotal/discount preview, and navigation to /cart for full order configuration.
+ */
 export default function CartDrawer({ products }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const {
     lines,
     totalQuantity,
+    currencyCode,
     cost,
     appliedDiscount,
     removeDiscount,
     fulfillment,
-    setFulfillment,
-    minDate,
     isOpen,
     setIsOpen,
     closeCart,
-    addLine,
     updateQuantity,
-    updateLineCard,
-    updateLineDeliveryDate,
     removeLine,
   } = useCart();
 
@@ -49,25 +46,13 @@ export default function CartDrawer({ products }) {
     [t],
   );
 
-  const suggestedAddons = useMemo(
-    () =>
-      localizedAddons.filter(
-        (addon) => !lines.some((l) => l.product.id === addon.id),
-      ),
-    [localizedAddons, lines],
-  );
-
   React.useLayoutEffect(() => {
     if (isOpen) {
       toast.dismiss();
     }
   }, [isOpen]);
 
-  const subtotalNum = Number(cost.subtotalAmount.amount || 0);
-  const freeDeliveryQualified =
-    fulfillment.method === 'pickup' || subtotalNum >= FREE_DELIVERY_THRESHOLD;
-
-  const handleProceedToCart = () => {
+  const handleReviewBag = () => {
     closeCart();
     navigate('/cart');
   };
@@ -88,7 +73,7 @@ export default function CartDrawer({ products }) {
           <SheetDescription className="sr-only">{t('review')}</SheetDescription>
         </SheetHeader>
 
-        {/* Scrollable Content */}
+        {/* Scrollable Mini-Bag Summary */}
         <div className="flex-1 overflow-y-auto px-5 sm:px-6">
           {lines.length === 0 ? (
             <div className="py-16 text-center">
@@ -120,10 +105,11 @@ export default function CartDrawer({ products }) {
                 <FreeDeliveryIndicator
                   method={fulfillment.method}
                   subtotalAmount={cost.subtotalAmount.amount}
+                  currencyCode={currencyCode}
                 />
               </div>
 
-              {/* Shopping Bag Items */}
+              {/* Shopping Bag Items (quick-review mode: quantity & remove) */}
               <div className="divide-y divide-border">
                 {lines.map((line) => (
                   <CartItemRow
@@ -133,26 +119,9 @@ export default function CartDrawer({ products }) {
                     localizedAddons={localizedAddons}
                     onUpdateQuantity={updateQuantity}
                     onRemoveLine={removeLine}
-                    onUpdateCard={updateLineCard}
-                    onUpdateDeliveryDate={updateLineDeliveryDate}
                   />
                 ))}
               </div>
-
-              {/* Collapsible Complementary Gifts */}
-              <ComplementaryGiftsAccordion
-                suggestedAddons={suggestedAddons}
-                onAddAddon={(addon) =>
-                  addLine({ product: addon, variant: addon.variants[0] })
-                }
-              />
-
-              {/* Collapsible Delivery & Studio Collection */}
-              <DeliveryPreferencesAccordion
-                fulfillment={fulfillment}
-                setFulfillment={setFulfillment}
-                lines={lines}
-              />
             </div>
           )}
         </div>
@@ -170,7 +139,7 @@ export default function CartDrawer({ products }) {
                     type="button"
                     onClick={removeDiscount}
                     aria-label={t('welcomeGift.removeDiscount')}
-                    className="grid h-5 w-5 shrink-0 place-items-center rounded text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+                    className="grid h-6 w-6 shrink-0 place-items-center rounded text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
                   >
                     <X className="h-3 w-3" strokeWidth={1.6} />
                   </button>
@@ -181,20 +150,9 @@ export default function CartDrawer({ products }) {
               </div>
             )}
 
-            <div className="mb-1.5 flex items-center justify-between text-[13px] text-muted-foreground">
-              <span>
-                {fulfillment.method === 'pickup'
-                  ? t('studioPickup')
-                  : t('localDelivery')}
-              </span>
-              <span>
-                {freeDeliveryQualified ? t('free') : t('calculatedAtCheckout')}
-              </span>
-            </div>
-
             <div className="mb-4 flex items-baseline justify-between">
               <span className="text-[16px] font-medium text-foreground">
-                {t('total')}
+                {t('subtotal')}
               </span>
               <span className="text-[21px] font-semibold tabular-nums text-foreground">
                 {formatMoney(cost.totalAmount || cost.subtotalAmount)}
@@ -203,10 +161,10 @@ export default function CartDrawer({ products }) {
 
             <button
               type="button"
-              onClick={handleProceedToCart}
+              onClick={handleReviewBag}
               className="h-[50px] w-full rounded-[6px] bg-botanical text-[14px] font-medium tracking-[0.04em] text-background transition-colors duration-150 hover:bg-botanical/90 cursor-pointer"
             >
-              {t('checkout')}
+              {t('reviewBag')}
             </button>
           </div>
         )}

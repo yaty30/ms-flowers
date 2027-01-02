@@ -21,23 +21,27 @@ import {
 } from '@/components/CartShared';
 import { toast } from 'sonner';
 
+/**
+ * Full order-configuration page (/cart):
+ * Greeting card editing, complementary gifts, single order delivery date & time window,
+ * discount breakdown, and Shopify checkout (or preview order generation).
+ */
 export default function CartPage({ products }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const {
     lines,
     totalQuantity,
+    currencyCode,
     cost,
     appliedDiscount,
     removeDiscount,
     fulfillment,
     setFulfillment,
     getFulfillmentAttributes,
-    minDate,
     addLine,
     updateQuantity,
     updateLineCard,
-    updateLineDeliveryDate,
     removeLine,
   } = useCart();
 
@@ -70,9 +74,14 @@ export default function CartPage({ products }) {
     if (isShopifyConfigured) {
       try {
         setCheckingOut(true);
+        const discountCodes =
+          appliedDiscount?.code && !appliedDiscount.isPreview
+            ? [appliedDiscount.code]
+            : [];
         const cart = await createShopifyCheckout(
           lines,
           getFulfillmentAttributes(),
+          discountCodes,
         );
         if (cart?.checkoutUrl) {
           window.location.href = cart.checkoutUrl;
@@ -91,6 +100,7 @@ export default function CartPage({ products }) {
       cost,
       fulfillment,
       slotLabel: activeSlotLabel,
+      appliedDiscount,
     });
     setPreviewOrderNumber(created.orderNumber);
     setPreviewing(true);
@@ -125,6 +135,7 @@ export default function CartPage({ products }) {
             <OrderPreviewPanel
               orderNumber={previewOrderNumber}
               cost={cost}
+              appliedDiscount={appliedDiscount}
               fulfillment={fulfillment}
               slotLabel={activeSlotLabel}
               onBack={() => setPreviewing(false)}
@@ -159,6 +170,7 @@ export default function CartPage({ products }) {
                 <FreeDeliveryIndicator
                   method={fulfillment.method}
                   subtotalAmount={cost.subtotalAmount.amount}
+                  currencyCode={currencyCode}
                 />
               </div>
 
@@ -172,7 +184,6 @@ export default function CartPage({ products }) {
                     onUpdateQuantity={updateQuantity}
                     onRemoveLine={removeLine}
                     onUpdateCard={updateLineCard}
-                    onUpdateDeliveryDate={updateLineDeliveryDate}
                   />
                 ))}
               </div>
@@ -186,17 +197,22 @@ export default function CartPage({ products }) {
               />
             </div>
 
-            {/* Right Sticky Column: Delivery Preferences + Order Summary */}
+            {/* Right Sticky Column: Single Order Delivery Schedule + Order Summary */}
             <aside className="lg:sticky lg:top-24 lg:border-l lg:border-border lg:pl-12">
               <DeliveryPreferencesAccordion
                 fulfillment={fulfillment}
                 setFulfillment={setFulfillment}
-                lines={lines}
                 defaultOpen
               />
 
               <div className="border-t border-border pt-5">
                 <div className="space-y-2 text-[14px] text-muted-foreground">
+                  <div className="flex justify-between">
+                    <span>{t('subtotal')}</span>
+                    <span className="tabular-nums">
+                      {formatMoney(cost.subtotalAmount)}
+                    </span>
+                  </div>
                   <div className="flex justify-between">
                     <span>{t('wrapCard')}</span>
                     <span>{t('free')}</span>
@@ -213,7 +229,7 @@ export default function CartPage({ products }) {
                             type="button"
                             onClick={removeDiscount}
                             aria-label={t('welcomeGift.removeDiscount')}
-                            className="grid h-5 w-5 shrink-0 place-items-center rounded text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+                            className="grid h-6 w-6 shrink-0 place-items-center rounded text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
                           >
                             <X className="h-3 w-3" strokeWidth={1.6} />
                           </button>
