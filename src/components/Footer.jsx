@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { ArrowRight, Check, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { markNewsletterSubscribed } from '@/hooks/useWelcomeGift';
+import { subscribeNewsletter } from '@/lib/commerce/newsletterService';
 import { cn } from '@/lib/utils';
 
 function MobileFooterSection({ title, children }) {
@@ -43,48 +44,79 @@ function MobileFooterSection({ title, children }) {
 }
 
 export default function Footer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState(null); // 'subscribed' | 'preview' | null
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
-    const cleaned = email.trim();
-    if (!cleaned || !cleaned.includes('@')) {
-      toast.error(t('newsletterInvalid'));
-      return;
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const result = await subscribeNewsletter({
+        email,
+        locale: i18n.language,
+      });
+      if (result.isPreview) {
+        setStatus('preview');
+        toast.info(t('newsletterPreviewNotice'));
+        return;
+      }
+      markNewsletterSubscribed();
+      setStatus('subscribed');
+      setEmail('');
+      toast.success(t('newsletterSuccess'));
+    } catch (err) {
+      toast.error(
+        err?.code === 'INVALID_EMAIL'
+          ? t('newsletterInvalid')
+          : t('newsletterError'),
+      );
+    } finally {
+      setSubmitting(false);
     }
-    markNewsletterSubscribed();
-    setSubscribed(true);
-    setEmail('');
-    toast.success(t('newsletterSuccess'));
   };
 
-  const newsletterForm = subscribed ? (
-    <div className="inline-flex items-center gap-2 text-[14px] font-medium text-botanical">
-      <Check className="h-4 w-4" strokeWidth={1.6} /> {t('newsletterSubscribed')}
-    </div>
-  ) : (
-    <form
-      onSubmit={handleSubscribe}
-      className="flex items-center gap-2 border-b border-foreground/35 pb-2 focus-within:border-botanical"
-    >
-      <input
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder={t('newsletterPlaceholder')}
-        aria-label={t('newsletterPlaceholder')}
-        className="w-full min-w-0 bg-transparent py-1 text-[16px] text-foreground placeholder:text-muted-foreground focus:outline-none md:text-[14px]"
-      />
-      <button
-        type="submit"
-        className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-foreground transition-colors duration-150 hover:text-terracotta cursor-pointer"
-      >
-        {t('newsletterSubmit')} <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
-      </button>
-    </form>
-  );
+  const newsletterForm =
+    status === 'subscribed' ? (
+      <div className="inline-flex items-center gap-2 text-[14px] font-medium text-botanical">
+        <Check className="h-4 w-4" strokeWidth={1.6} /> {t('newsletterSubscribed')}
+      </div>
+    ) : (
+      <div>
+        <form
+          onSubmit={handleSubscribe}
+          noValidate
+          className="flex items-center gap-2 border-b border-foreground/35 pb-2 focus-within:border-botanical"
+        >
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (status === 'preview') setStatus(null);
+            }}
+            placeholder={t('newsletterPlaceholder')}
+            aria-label={t('newsletterPlaceholder')}
+            className="w-full min-w-0 bg-transparent py-1 text-[16px] text-foreground placeholder:text-muted-foreground focus:outline-none md:text-[14px]"
+          />
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-foreground transition-colors duration-150 hover:text-terracotta disabled:opacity-50 cursor-pointer"
+          >
+            {t('newsletterSubmit')}{' '}
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+          </button>
+        </form>
+        {status === 'preview' && (
+          <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+            {t('newsletterPreviewNotice')}
+          </p>
+        )}
+      </div>
+    );
 
   return (
     <footer
@@ -127,7 +159,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  to="/#collection"
+                  to="/?collection=la-collection-galerie#collection"
                   className="inline-flex min-h-[36px] items-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   {t('la-collection-galerie')}
@@ -204,7 +236,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  to="/#collection"
+                  to="/?collection=la-collection-galerie#collection"
                   className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
                 >
                   {t('la-collection-galerie')}
