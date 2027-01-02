@@ -8,9 +8,17 @@ import {
 } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Flower2 } from 'lucide-react';
+import {
+  AlertCircle,
+  Flower2,
+  Heart,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { localizeProduct } from './lib/commerce/mockAdapter';
+import { applyAvailabilityScenario } from '@/lib/availability';
 import { searchProducts } from '@/lib/search';
 import { usePageMeta } from '@/lib/seo';
 import { getPopulatedCollections } from '@/data/bouquets';
@@ -20,6 +28,7 @@ import {
   isShopifyConfigured,
 } from '@/lib/commerce';
 import { useCart } from '@/context/CartContext';
+import { useDevScenarios } from '@/context/DevScenarioContext';
 import { Button } from '@/components/ui/button';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
@@ -38,13 +47,19 @@ import WelcomeGiftTab from '@/components/WelcomeGiftTab';
 import { useWelcomeGift } from '@/hooks/useWelcomeGift';
 import Footer from '@/components/Footer';
 
+const DevScenarioSwitcher = import.meta.env.DEV
+  ? React.lazy(() => import('@/components/DevScenarioSwitcher'))
+  : null;
+
 export default function App() {
   const { t } = useTranslation();
+  const { scenarios, setScenario } = useDevScenarios();
   const [catalog, setCatalog] = useState(() => getInitialProducts());
-  const products = useMemo(
-    () => catalog.map((product) => localizeProduct(product, t)),
-    [catalog, t],
-  );
+  const [catalogError, setCatalogError] = useState(false);
+  const products = useMemo(() => {
+    const localized = catalog.map((product) => localizeProduct(product, t));
+    return applyAvailabilityScenario(localized, scenarios.catalog);
+  }, [catalog, t, scenarios.catalog]);
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -235,19 +250,49 @@ export default function App() {
     toast.success(t('welcomeGift.appliedToast', { code: offer.code }));
   };
 
+  const loadCatalog = React.useCallback(() => {
+    setCatalogError(false);
+    if (!isShopifyConfigured) {
+      setScenario('catalog', 'normal');
+      setLoaded(true);
+      return;
+    }
+    setLoaded(false);
+    getProducts()
+      .then((data) => {
+        setCatalog(data);
+        setLoaded(true);
+      })
+      .catch(() => {
+        setCatalogError(true);
+        setLoaded(true);
+      });
+  }, [setScenario]);
+
   useEffect(() => {
     if (!isShopifyConfigured) return;
     let active = true;
-    getProducts().then((data) => {
-      if (active) {
-        setCatalog(data);
-        setLoaded(true);
-      }
-    });
+    getProducts()
+      .then((data) => {
+        if (active) {
+          setCatalog(data);
+          setLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setCatalogError(true);
+          setLoaded(true);
+        }
+      });
     return () => {
       active = false;
     };
   }, []);
+
+  const isCatalogLoading = !loaded || scenarios.catalog === 'loading';
+  const isCatalogError =
+    !isCatalogLoading && (catalogError || scenarios.catalog === 'error');
 
   const inspect = (product) =>
     navigate('/products/' + encodeURIComponent(product.handle));
@@ -324,7 +369,57 @@ export default function App() {
 
       {route ? (
         <main className="product-route">
-          {selectedProduct ? (
+          {isCatalogLoading ? (
+            <div
+              className="page-container min-h-[85dvh] pb-16 pt-16"
+              aria-busy="true"
+            >
+              <div className="product-detail-grid">
+                <div className="product-gallery">
+                  <div className="product-stage animate-pulse rounded-[10px] bg-studio" />
+                  <div className="product-thumbs">
+                    {[0, 1, 2].map((i) => (
+                      <div
+                        key={i}
+                        className="aspect-square w-[78px] animate-pulse rounded-lg bg-secondary"
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="product-info space-y-5">
+                  <div className="h-5 w-24 animate-pulse rounded-full bg-secondary" />
+                  <div className="h-11 w-2/3 animate-pulse rounded-md bg-secondary" />
+                  <div className="h-6 w-24 animate-pulse rounded-md bg-secondary" />
+                  <div className="h-20 w-full animate-pulse rounded-md bg-secondary/70" />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="h-16 animate-pulse rounded-xl bg-secondary/80" />
+                    <div className="h-16 animate-pulse rounded-xl bg-secondary/80" />
+                  </div>
+                  <div className="h-12 w-full animate-pulse rounded-full bg-secondary" />
+                </div>
+              </div>
+            </div>
+          ) : isCatalogError ? (
+            <div
+              role="alert"
+              className="page-container py-24 text-center"
+            >
+              <AlertCircle
+                className="mx-auto h-8 w-8 text-[#A34B3F]"
+                strokeWidth={1.4}
+              />
+              <h1 className="mt-4 font-serif text-3xl font-normal text-foreground">
+                {t('states.catalogErrorTitle')}
+              </h1>
+              <p className="mx-auto mt-2 max-w-[420px] text-sm text-muted-foreground">
+                {t('states.catalogErrorDesc')}
+              </p>
+              <Button variant="outline" className="mt-6" onClick={loadCatalog}>
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t('states.tryAgain')}
+              </Button>
+            </div>
+          ) : selectedProduct ? (
             <ProductPage
               key={selectedProduct.id}
               product={selectedProduct}
@@ -341,28 +436,19 @@ export default function App() {
                 )
                 .slice(0, 4)}
             />
-          ) : !loaded ? (
-            <div
-              className="page-container min-h-[85dvh] pb-16 pt-16"
-              aria-busy="true"
-            >
-              <div className="product-detail-grid">
-                <div className="product-gallery">
-                  <div className="product-stage rounded-[10px] bg-studio" />
-                </div>
-                <div className="product-info space-y-5">
-                  <div className="h-5 w-24 rounded-full bg-secondary" />
-                  <div className="h-11 w-2/3 rounded-md bg-secondary" />
-                  <div className="h-6 w-20 rounded-md bg-secondary" />
-                  <div className="h-20 w-full rounded-md bg-secondary/70" />
-                  <div className="h-12 w-full rounded-full bg-secondary" />
-                </div>
-              </div>
-            </div>
           ) : (
-            <div className="py-24 text-center">
-              <h1 className="mb-5 font-serif text-4xl">{t('noResults')}</h1>
-              <Button asChild>
+            <div className="page-container py-24 text-center">
+              <Flower2
+                className="mx-auto h-8 w-8 text-muted-foreground"
+                strokeWidth={1.4}
+              />
+              <h1 className="mt-4 font-serif text-3xl font-normal text-foreground">
+                {t('states.productNotFoundTitle')}
+              </h1>
+              <p className="mx-auto mt-2 max-w-[420px] text-sm text-muted-foreground">
+                {t('states.productNotFoundDesc')}
+              </p>
+              <Button asChild className="mt-6">
                 <Link to="/#collection">{t('browse')}</Link>
               </Button>
             </div>
@@ -459,38 +545,112 @@ export default function App() {
                 onResetAll={resetAllFilters}
               />
 
-              {!loaded ? (
+              {isCatalogLoading ? (
                 <div
                   className="grid min-h-[70dvh] grid-cols-1 gap-x-3.5 gap-y-7 min-[360px]:grid-cols-2 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12"
                   aria-busy="true"
                 >
                   {[0, 1, 2, 3, 4, 5].map((i) => (
                     <div key={i} className="flex flex-col">
-                      <div className="aspect-[3/4] rounded-[10px] bg-studio" />
-                      <div className="mt-3.5 h-6 w-2/3 rounded bg-secondary" />
-                      <div className="mt-2 h-4 w-1/2 rounded bg-secondary/70" />
+                      <div className="aspect-[3/4] animate-pulse rounded-[10px] bg-studio" />
+                      <div className="mt-3.5 h-5 w-2/3 animate-pulse rounded bg-secondary" />
+                      <div className="mt-2 h-4 w-1/3 animate-pulse rounded bg-secondary/70" />
                     </div>
                   ))}
                 </div>
-              ) : filteredProducts.length === 0 ? (
-                <div className="rounded-[10px] border border-dashed border-border bg-secondary/40 px-5 py-14 text-center">
-                  <Flower2
-                    className="mx-auto h-7 w-7 text-muted-foreground"
-                    strokeWidth={1.5}
+              ) : isCatalogError ? (
+                <div
+                  role="alert"
+                  className="rounded-[10px] border border-[#A34B3F]/25 bg-secondary/40 px-5 py-14 text-center"
+                >
+                  <AlertCircle
+                    className="mx-auto h-7 w-7 text-[#A34B3F]"
+                    strokeWidth={1.4}
                   />
-                  <h3 className="mt-3 font-serif text-2xl font-normal">
-                    {t('noResults')}
+                  <h3 className="mt-3 font-serif text-2xl font-normal text-foreground">
+                    {t('states.catalogErrorTitle')}
                   </h3>
-                  <p className="mt-1 text-[13px] text-muted-foreground">
-                    {t('tryAgain')}
+                  <p className="mx-auto mt-1.5 max-w-[400px] text-[13.5px] leading-relaxed text-muted-foreground">
+                    {t('states.catalogErrorDesc')}
                   </p>
                   <Button
                     variant="outline"
                     className="mt-5"
-                    onClick={resetAllFilters}
+                    onClick={loadCatalog}
                   >
-                    {t('reset')}
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    {t('states.tryAgain')}
                   </Button>
+                </div>
+              ) : filteredProducts.length === 0 ? (
+                <div className="rounded-[10px] border border-dashed border-border bg-secondary/40 px-5 py-14 text-center">
+                  {showWishlistOnly && savedIds.length === 0 ? (
+                    <>
+                      <Heart
+                        className="mx-auto h-7 w-7 text-muted-foreground"
+                        strokeWidth={1.4}
+                      />
+                      <h3 className="mt-3 font-serif text-2xl font-normal text-foreground">
+                        {t('states.emptyFavouritesTitle')}
+                      </h3>
+                      <p className="mx-auto mt-1.5 max-w-[380px] text-[13.5px] leading-relaxed text-muted-foreground">
+                        {t('states.emptyFavouritesDesc')}
+                      </p>
+                      <Button
+                        variant="outline"
+                        className="mt-5"
+                        onClick={() => setShowWishlistOnly(false)}
+                      >
+                        {t('browse')}
+                      </Button>
+                    </>
+                  ) : searchQuery.trim() ? (
+                    <>
+                      <Search
+                        className="mx-auto h-7 w-7 text-muted-foreground"
+                        strokeWidth={1.4}
+                      />
+                      <h3 className="mt-3 font-serif text-2xl font-normal text-foreground">
+                        {t('states.emptySearchTitle', {
+                          query: searchQuery.trim(),
+                        })}
+                      </h3>
+                      <p className="mx-auto mt-1.5 max-w-[380px] text-[13.5px] leading-relaxed text-muted-foreground">
+                        {t('states.emptySearchDesc')}
+                      </p>
+                      <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                        <Button
+                          variant="outline"
+                          onClick={() => setSearchQuery('')}
+                        >
+                          {t('clear')}
+                        </Button>
+                        <Button variant="ghost" onClick={resetAllFilters}>
+                          {t('browse')}
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <SlidersHorizontal
+                        className="mx-auto h-7 w-7 text-muted-foreground"
+                        strokeWidth={1.4}
+                      />
+                      <h3 className="mt-3 font-serif text-2xl font-normal text-foreground">
+                        {t('states.emptyFilterTitle')}
+                      </h3>
+                      <p className="mx-auto mt-1.5 max-w-[380px] text-[13.5px] leading-relaxed text-muted-foreground">
+                        {t('states.emptyFilterDesc')}
+                      </p>
+                      <Button
+                        variant="outline"
+                        className="mt-5"
+                        onClick={resetAllFilters}
+                      >
+                        {t('reset')}
+                      </Button>
+                    </>
+                  )}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-x-3.5 gap-y-7 min-[360px]:grid-cols-2 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
@@ -547,6 +707,11 @@ export default function App() {
         visible={welcomeGift.showFloatingTab && !route && !isTrackRoute}
         onClick={welcomeGift.openManually}
       />
+      {import.meta.env.DEV && DevScenarioSwitcher && (
+        <React.Suspense fallback={null}>
+          <DevScenarioSwitcher />
+        </React.Suspense>
+      )}
     </>
   );
 }
