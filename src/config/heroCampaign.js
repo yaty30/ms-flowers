@@ -1,19 +1,21 @@
 /**
  * Configurable homepage hero campaign.
- * Update `collectionId`, `featuredProductHandle`, or `copyKeys` to rotate
+ * Update `bannerImage`, `collectionId`, or `copyKeys` to rotate
  * seasonal or editorial campaigns without changing Hero layout code.
  */
 export const HERO_CAMPAIGN = {
-  id: 'la-collection-galerie',
-  collectionId: 'la-collection-galerie',
-  featuredProductHandle: 'starry-night',
-  fallbackProductHandle: 'the-kiss',
+  id: 'seasonal-atelier',
+  collectionId: null,
+  bannerImage: '/images/hero/banner.jpg',
+  featuredProductHandle: 'blush-reverie',
+  fallbackProductHandle: 'champagne-lilac',
   copyKeys: {
     eyebrow: 'heroCampaign.eyebrow',
     headlineLine1: 'heroCampaign.headlineLine1',
     headlineLine2: 'heroCampaign.headlineLine2',
     description: 'heroCampaign.description',
     cta: 'heroCampaign.cta',
+    bannerAlt: 'heroCampaign.bannerAlt',
   },
 };
 

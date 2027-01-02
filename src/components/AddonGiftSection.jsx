@@ -129,18 +129,18 @@ export default function AddonGiftSection({ onAddToCart }) {
 
                 {/* Product info + View details link */}
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <div className="flex items-baseline gap-x-2">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         setQuickViewAddonId(addon.id);
                       }}
-                      className="truncate text-left text-[14px] font-medium text-foreground transition-colors group-hover:text-terracotta cursor-pointer focus-visible:outline-none focus-visible:underline"
+                      className="min-w-0 truncate text-left text-[14px] font-medium text-foreground transition-colors group-hover:text-terracotta cursor-pointer focus-visible:outline-none focus-visible:underline"
                     >
                       {addon.title}
                     </button>
-                    <span className="shrink-0 text-[13px] font-medium tabular-nums text-terracotta">
+                    <span className="shrink-0 whitespace-nowrap text-[13px] font-medium tabular-nums text-terracotta">
                       +{formatMoney(addon.variants[0].price)}
                     </span>
                   </div>

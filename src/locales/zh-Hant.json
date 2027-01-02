@@ -20,11 +20,12 @@
   "close": "關閉",
   "closeDrawer": "關閉側欄",
   "heroCampaign": {
-    "eyebrow": "LA COLLECTION GALERIE · 美術館系列",
-    "headlineLine1": "讓名畫，",
-    "headlineLine2": "在花間綻放。",
-    "description": "汲取經典畫作的色彩與意境，以花藝重新演繹。",
-    "cta": "探索美術館系列"
+    "eyebrow": "MS FLOWERS · 手作花藝工作室",
+    "headlineLine1": "以時令花束，",
+    "headlineLine2": "溫柔定格心意。",
+    "description": "每日甄選新鮮花材按單手工綁製，以留白比例與柔和色調，獻給值得銘記的日常與時刻。",
+    "cta": "瀏覽花束系列",
+    "bannerAlt": "MS Flowers 暖陽下香檳色包裝紙包裹的柔粉玫瑰與白色紫羅蘭手作花束"
   },
   "handwrapped": "工作室手工包裝",
   "headline": "時令鮮花，",

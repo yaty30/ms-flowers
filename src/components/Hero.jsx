@@ -4,39 +4,57 @@ import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
 import { HERO_CAMPAIGN } from '@/config/heroCampaign';
 import { Button } from '@/components/ui/button';
-import BouquetImage from './BouquetImage';
 
-export default function Hero({
-  featuredProduct,
-  campaign = HERO_CAMPAIGN,
-}) {
+export default function Hero({ campaign = HERO_CAMPAIGN }) {
   const { t, i18n } = useTranslation();
 
-  if (!featuredProduct) return null;
-
-  const images = featuredProduct.images || [];
-  const primaryImage = featuredProduct.featuredImage || images[0];
-  const productPath = `/products/${featuredProduct.handle}`;
   const collectionPath = campaign?.collectionId
     ? `/?collection=${encodeURIComponent(campaign.collectionId)}#collection`
     : '/#collection';
+
+  const bannerSrc = `${import.meta.env.BASE_URL}${(
+    campaign?.bannerImage || '/images/hero/banner.jpg'
+  ).replace(/^\//, '')}`;
 
   const isEnglish = i18n.language?.startsWith('en');
 
   return (
     <section
       id="top"
-      className="border-b border-border pt-4 pb-8 md:py-8 lg:py-8"
+      className="relative overflow-hidden border-b border-border bg-background md:bg-[#f9eceb]"
     >
-      <div className="page-container">
-        <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] md:gap-8 lg:gap-10 xl:gap-14">
-          {/* Editorial Copy Column — below image on mobile, left 45% on tablet/desktop */}
-          <div className="hero-fade-in order-2 md:order-1 md:pr-2">
-            <p className="mb-3.5 text-[11px] font-medium uppercase tracking-[0.18em] text-olive md:mb-4">
+      {/* Mobile: clean 4:3 framing of the hand-held bouquet above full-width cream copy */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f9eceb] sm:aspect-[3/2] md:hidden">
+        <img
+          src={bannerSrc}
+          alt={t(campaign.copyKeys.bannerAlt)}
+          fetchPriority="high"
+          className="h-full w-full object-cover object-[74%_center]"
+        />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background via-background/40 to-transparent" />
+      </div>
+
+      {/* Tablet / Desktop: tall full-viewport editorial banner with zero vertical cropping */}
+      <div className="pointer-events-none absolute inset-0 hidden md:block">
+        <img
+          src={bannerSrc}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          className="h-full w-full object-cover object-right xl:object-contain xl:object-right"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#f9eceb] via-[#f9eceb]/55 via-35% to-transparent" />
+      </div>
+
+      {/* Left-aligned editorial copy */}
+      <div className="relative z-10 w-full bg-background md:bg-transparent">
+        <div className="page-container flex items-center py-7 md:min-h-[600px] md:py-16 lg:min-h-[min(calc(100dvh-72px),860px)] xl:min-h-[min(calc(100dvh-72px),900px)]">
+          <div className="hero-fade-in max-w-[440px] lg:max-w-[500px]">
+            <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-olive md:mb-4">
               {t(campaign.copyKeys.eyebrow)}
             </p>
 
-            <h1 className="mb-4 font-serif text-[clamp(2.15rem,4.3vw,3.85rem)] font-normal leading-[1.14] tracking-[-0.015em] text-foreground md:mb-5">
+            <h1 className="mb-4 font-serif text-[clamp(2.15rem,4.4vw,4.1rem)] font-normal leading-[1.12] tracking-[-0.015em] text-foreground md:mb-5">
               <span className="block">{t(campaign.copyKeys.headlineLine1)}</span>
               <span
                 className={
@@ -49,7 +67,7 @@ export default function Hero({
               </span>
             </h1>
 
-            <p className="mb-7 max-w-[440px] text-[15px] leading-[1.75] text-muted-foreground md:mb-8 md:text-[16px]">
+            <p className="mb-6 max-w-[410px] text-[15px] leading-[1.75] text-foreground/80 md:mb-8 md:text-[16px]">
               {t(campaign.copyKeys.description)}
             </p>
 
@@ -64,39 +82,6 @@ export default function Hero({
                   <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
                 </Link>
               </Button>
-            </div>
-          </div>
-
-          {/* Photography Column — above copy on mobile, right 55% on tablet/desktop */}
-          <div className="hero-fade-in order-1 mx-auto w-full max-w-[460px] md:order-2 md:ml-auto md:mr-0 md:max-w-[440px] lg:max-w-[520px] xl:max-w-[560px] 2xl:max-w-[640px]">
-            <Link
-              to={productPath}
-              aria-label={`${t('viewFeatured')}: ${featuredProduct.title}`}
-              className="group block overflow-hidden rounded-[10px] bg-studio focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <div className="relative aspect-[3/4] w-full overflow-hidden">
-                {primaryImage && (
-                  <BouquetImage
-                    images={[primaryImage]}
-                    active={primaryImage}
-                    priority
-                    className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                  />
-                )}
-              </div>
-            </Link>
-
-            <div className="mt-3 flex items-center justify-end px-0.5">
-              <Link
-                to={productPath}
-                className="inline-flex items-center gap-1.5 font-serif text-[16px] font-normal text-foreground/85 transition-colors duration-150 hover:text-botanical focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-[17px]"
-              >
-                <span>{featuredProduct.title}</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5"
-                  strokeWidth={1.5}
-                />
-              </Link>
             </div>
           </div>
         </div>

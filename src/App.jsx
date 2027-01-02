@@ -596,32 +596,38 @@ export default function App() {
               </div>
 
               {populatedCollections.length > 1 && (
-                <div className="no-scrollbar mb-6 flex items-center gap-6 overflow-x-auto border-b border-border">
-                  <button
-                    type="button"
-                    onClick={() => setActiveCollection('all')}
-                    className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 pt-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
-                      activeCollection === 'all'
-                        ? 'border-foreground text-foreground'
-                        : 'border-transparent text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {t('all')}
-                  </button>
-                  {populatedCollections.map((col) => (
+                <div className="relative mb-6">
+                  <div className="no-scrollbar flex items-center gap-5 overflow-x-auto border-b border-border pr-6 sm:gap-6 sm:pr-0">
                     <button
-                      key={col.id}
                       type="button"
-                      onClick={() => setActiveCollection(col.id)}
+                      onClick={() => setActiveCollection('all')}
                       className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 pt-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
-                        activeCollection === col.id
+                        activeCollection === 'all'
                           ? 'border-foreground text-foreground'
                           : 'border-transparent text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      {col.label}
+                      {t('all')}
                     </button>
-                  ))}
+                    {populatedCollections.map((col) => (
+                      <button
+                        key={col.id}
+                        type="button"
+                        onClick={() => setActiveCollection(col.id)}
+                        className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 pt-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                          activeCollection === col.id
+                            ? 'border-foreground text-foreground'
+                            : 'border-transparent text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {col.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background to-transparent sm:hidden"
+                  />
                 </div>
               )}
 

@@ -20,11 +20,12 @@
   "close": "Close",
   "closeDrawer": "Close drawer",
   "heroCampaign": {
-    "eyebrow": "LA COLLECTION GALERIE",
-    "headlineLine1": "Where art",
-    "headlineLine2": "comes into bloom.",
-    "description": "Inspired by timeless masterpieces, thoughtfully translated into flowers.",
-    "cta": "Explore the collection"
+    "eyebrow": "MS FLOWERS ATELIER",
+    "headlineLine1": "Seasonal blooms,",
+    "headlineLine2": "quietly arranged.",
+    "description": "Hand-wrapped bouquets crafted to order with fresh seasonal stems and restrained studio elegance.",
+    "cta": "Explore Collection",
+    "bannerAlt": "MS Flowers hand-wrapped blush rose and white stock bouquet in sunlit champagne paper"
   },
   "handwrapped": "Hand-Wrapped Studio Florals",
   "headline": "Seasonal bouquets,",
